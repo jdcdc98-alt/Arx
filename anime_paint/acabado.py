@@ -70,9 +70,14 @@ def leer(ruta):
 
 
 def guardar(ruta, a):
-    s = oiio.ImageSpec(a.shape[1], a.shape[0], 3, "uint8")
-    o = oiio.ImageOutput.create(str(ruta))
-    o.open(str(ruta), s), o.write_image((np.clip(a, 0, 1) * 255 + .5).astype("u1")), o.close()
+    """PNG RGBA. Se escribe aparte y luego se renombra: si se corta la luz no queda uno a medias."""
+    a = np.dstack([a[..., :3], np.ones(a.shape[:2], a.dtype)])
+    ruta = Path(ruta)
+    tmp = ruta.with_name("_" + ruta.name)
+    s = oiio.ImageSpec(a.shape[1], a.shape[0], 4, "uint8")
+    o = oiio.ImageOutput.create(str(tmp))
+    o.open(str(tmp), s), o.write_image((np.clip(a, 0, 1) * 255 + .5).astype("u1")), o.close()
+    tmp.replace(ruta)
 
 
 def tinta(n, i, z, a, k):

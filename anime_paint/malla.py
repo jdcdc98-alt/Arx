@@ -31,17 +31,31 @@ def catmull(pts, n):
     return sal
 
 
+def grupo(nombre):
+    """Decorador: lo que dibuje esa función va a la colección «nombre» de Blender."""
+    def deco(f):
+        def g(d, *a, **k):
+            antes, d.grupo = d.grupo, nombre
+            try:
+                return f(d, *a, **k)
+            finally:
+                d.grupo = antes
+        g.__doc__ = f.__doc__
+        return g
+    return deco
+
+
 class Dibujo:
     """Acumula piezas por material. Cada pieza lleva «ident» (dónde va la línea) y «flujo» (hacia dónde van los pliegues)."""
 
     def __init__(self, semilla=0):
-        self.p, self.n, self.r = {}, 0, random.Random(semilla)
+        self.p, self.n, self.r, self.grupo = {}, 0, random.Random(semilla), "Ink_FX"
 
     def _nueva(self, mat, ident):
         if ident is None:
             self.n += 1
             ident = self.n
-        g = self.p.setdefault(mat, ([], [], [], []))
+        g = self.p.setdefault((self.grupo, mat), ([], [], [], []))
         q = (ident * .61803) % 1, (ident * .41421 + .3) % 1, (ident * .73205 + .7) % 1
         return g, q, ident
 
@@ -96,8 +110,8 @@ class Dibujo:
         verts = [c + q @ (V((x, y, z)) - c) for z in (a.z, b.z) for y in (a.y, b.y) for x in (a.x, b.x)]
         return self.malla(mat, verts, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)], ident=ident)
 
-    def poner(self, coleccion, mats, liso=True):
-        for nombre, (v, c, f, i) in self.p.items():
+    def poner(self, colecciones, mats, liso=True):
+        for (g, nombre), (v, c, f, i) in self.p.items():
             m = bpy.data.meshes.new(nombre)
             m.from_pydata(v, [], c)
             for clave, tipo, dato in (("flujo", "FLOAT_VECTOR", f), ("ident", "FLOAT_COLOR", i)):
@@ -105,4 +119,4 @@ class Dibujo:
                 at.data.foreach_set("vector" if tipo == "FLOAT_VECTOR" else "color", [x for t in dato for x in t])
             m.polygons.foreach_set("use_smooth", [liso or "roca" in nombre] * len(m.polygons))
             m.materials.append(mats[nombre])
-            coleccion.objects.link(bpy.data.objects.new(nombre, m))
+            colecciones[g].objects.link(bpy.data.objects.new(nombre, m))

@@ -2,6 +2,13 @@
 from pintura import tono
 
 MUNDOS = {
+    "tinta": dict(  # sumi-e: negro, nieve, puente rojo y energía cian
+        cielo=("#dbe5ec", "#7391a8"), niebla=("#a9b8c4", "#d3dde4", "#f4f7f9"), linea="#08080c", choque=("#fbfbf9", "#050508"),
+        suelo=("#3a0910", "#a81f2b"), suelo2=("#33080e", "#9a1b27"), suelo3=("#420b13", "#b82632"), viga=("#23060b", "#8c1722"),
+        rocas=(("#39424e", "#dfe6eb"), ("#74828f", "#e8edf1"), ("#a3b1bd", "#f1f4f6")),
+        piel=("#a0686c", "#f4d6ca"), abrigo=("#3f4860", "#8a97ad", "#f7f7f5"), oscuro=("#08080c", "#1e2029", "#444b5c"), tela=("#04333d", "#0b8296", "#25d3e6"),
+        pelo=("#060609", "#191a24", "#4a5468"), oro=("#4a3010", "#d9a53c"), madera=("#0b0a0f", "#33313c"), tinta=("#050508", "#15161f", "#48526a"),
+        marca=("#07606f", "#2fe0f0"), hueso=("#8b909a", "#f7f7f5"), fauces=("#26040a", "#a01424"), iris="#1fc3d8", labio="#b3182a"),
     "dia": dict(
         cielo=("#7fa3cf", "#3f6db0"), niebla=("#8d97ab", "#b4bfd0", "#d3dae4"), linea="#120d14", choque=("#fbfaf6", "#07060a"),
         suelo=("#43262c", "#b98650"), suelo2=("#3d2329", "#ad7a48"), suelo3=("#4a2a30", "#c4935c"), viga=("#33191f", "#8f5636"),
@@ -33,13 +40,14 @@ def materiales(mundo):
         ("tela", .50, (7, 7, 2.5), [-.10, .36], .006), ("pelo", .38, (60, 60, 2.4), [.30, .76], 0), ("oro", .15, (8, 8, 4), .4, 0),
         ("madera", .25, (30, 30, 2), .3, .01), ("tinta", .55, (1.3, 1.3, 1.1), [.26, .60], 0), ("marca", .3, (20, 20, 3), .22, 0),
         ("hueso", .15, (5, 5, 3), .3, 0), ("fauces", .3, (3, 3, 2), .3, 0))}
-    M["bota"] = M["oscuro"]
+    M["bota"] = M["oscuro"].copy()
+    M["bota"].name = "bota"
     M["cerda"] = tono("cerda", (m["tinta"][0], m["tinta"][1]), .4, (30, 30, 3), .5)
     for i, k in enumerate(("suelo", "suelo2", "suelo3")):
         M[f"tabla{i}"] = tono(f"tabla{i}", m[k], 0, (11, .38, 1), .25, .006)
     M["viga"] = tono("viga", m["viga"], .06, (3, 3, 3), .3, .006)
     for i in range(3):
         M[f"roca{i}"] = tono(f"roca{i}", m["rocas"][i], .42, (3.2, 3.2, 5), .36, .008 if i < 2 else 0)
-    for k, c in (("tinta_plana", m["tinta"][0]), ("ojo", "#f6f3ee"), ("iris", m["iris"]), ("labio", m["marca"][0]), ("pintura", m["marca"][1]), ("pintura2", m["marca"][0])):
+    for k, c in (("tinta_plana", m["tinta"][0]), ("ojo", "#f6f3ee"), ("iris", m["iris"]), ("labio", m.get("labio", m["marca"][0])), ("pintura", m["marca"][1]), ("pintura2", m["marca"][0])):
         M[k] = tono(k, (c,), None)
     return M

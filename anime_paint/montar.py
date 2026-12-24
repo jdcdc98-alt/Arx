@@ -76,29 +76,33 @@ def sonoridad(ruta):
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", e)[-1])
 
 
+def unir(imagenes, fps, marcas, salida, tmp):
+    """Vídeo H.264 de 1080 de ancho con el sonido a -14 LUFS."""
+    fin = len(imagenes) / fps
+    wav, lista = Path(tmp) / "sonido.wav", Path(tmp) / "lista.txt"
+    m = mezclar(marcas, fin)
+    with wave.open(str(wav), "wb") as w:
+        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+        w.writeframes((np.clip(m, -1, 1) * 32000).astype("<i2").tobytes())
+    ajuste = -14 - sonoridad(wav)
+    lista.write_text("".join(f"file '{Path(p).resolve().as_posix()}'\nduration {1 / fps:.6f}\n" for p in imagenes), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-r", str(fps), "-f", "concat", "-safe", "0", "-i", str(lista), "-i", str(wav), "-vf", f"fps={fps},scale=1080:-2:flags=lanczos",
+                    "-af", f"volume={ajuste:.2f}dB,alimiter=limit=0.84:level=false", "-frames:v", str(len(imagenes)), "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(salida)], check=True)
+    print(salida, f"{fin:.2f} s", f"{sonoridad(salida)} LUFS")
+
+
 def principal():
     q = argparse.ArgumentParser()
     q.add_argument("carpeta", type=Path), q.add_argument("salida", type=Path), q.add_argument("--escena", default="duelo")
     o = q.parse_args()
     C = o.carpeta.resolve()
     datos = json.loads((C / "dibujos.json").read_text())
-    FPS, lista = datos["fps"], datos["lista"]
-    faltan = [b for _, b in lista if not (C / f"d{b:04d}.png").exists()]
+    faltan = [b for _, b in datos["lista"] if not (C / f"d{b:04d}.png").exists()]
     if faltan:
         raise SystemExit(f"Faltan dibujos: {sorted(set(faltan))[:10]}")
     guion = json.loads((Path(__file__).parent / "escenas" / f"{o.escena}.json").read_text(encoding="utf-8"))
-    fin = len(lista) / FPS
-    m = mezclar(guion["sonido"], fin)
-    wav = C / "sonido.wav"
-    with wave.open(str(wav), "wb") as w:
-        w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
-        w.writeframes((np.clip(m, -1, 1) * 32000).astype("<i2").tobytes())
-    ajuste = -14 - sonoridad(wav)
-    (C / "lista.txt").write_text("".join(f"file 'd{b:04d}.png'\nduration {1 / FPS:.6f}\n" for _, b in lista))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-r", str(FPS), "-f", "concat", "-i", str(C / "lista.txt"), "-i", str(wav), "-vf", f"fps={FPS},scale=1080:-2:flags=lanczos",
-                    "-af", f"volume={ajuste:.2f}dB,alimiter=limit=0.84:level=false", "-frames:v", str(len(lista)), "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(o.salida)], check=True)
-    print(o.salida, f"{fin:.2f} s", f"{sonoridad(o.salida)} LUFS")
+    unir([C / f"d{b:04d}.png" for _, b in datos["lista"]], datos["fps"], guion["sonido"], o.salida, C)
 
 
 if __name__ == "__main__":

@@ -41,6 +41,55 @@ def dibujos(E, ritmo=None):
     return sal
 
 
+COLECCIONES = "BG_Bridge", "Char_A", "Char_B", "Ink_FX"
+
+
+def montar_escena(mundo, ancho, muestras):
+    """Escena limpia: cámara, sol, materiales, colecciones y el puente ya puesto."""
+    s, _, _ = preparar(ancho, round(ancho * 16 / 9), muestras)
+    M = materiales(mundo)
+    for n in COLECCIONES:
+        s.collection.children.link(bpy.data.collections.new(n))
+    d = Dibujo()
+    escenario.montanas(d), escenario.pasarela(d)
+    d.poner(bpy.data.collections, M, liso=False)
+    for ob in bpy.data.collections["BG_Bridge"].objects:
+        ob.visible_shadow = "roca" not in ob.name  # lejos de todo: solo gastaría tiempo
+
+
+def colocar(p, t, k, semilla, oculta=(), camara=None):
+    """Pone en la escena abierta el dibujo del plano p. camara: ajustes dict(mueve, zoom, giro). Devuelve lo que necesita el acabado."""
+    s, C, camara = bpy.context.scene, bpy.data.collections, camara or {}
+    for n in COLECCIONES[1:]:
+        for ob in list(C[n].objects):
+            m = ob.data
+            bpy.data.objects.remove(ob)
+            if m.users == 0:
+                bpy.data.meshes.remove(m)
+    d = Dibujo(semilla)
+    r = p["dibuja"](d, t, k)  # -> dict(cam, mira, lente, giro, sol, ef, vacio)
+    d.poner(C, bpy.data.materials)
+    for n in COLECCIONES:
+        C[n].hide_render = n in oculta or (n == "BG_Bridge" and bool(r.get("vacio")))
+    cam, sol = s.camera, bpy.data.objects["sol"]
+    ojo, mira = Vector(r["cam"]) + Vector(camara.get("mueve", (0, 0, 0))), Vector(r["mira"])
+    R = (mira - ojo).to_track_quat("-Z", "Y").to_matrix() @ Matrix.Rotation(math.radians(r.get("giro", 0) + camara.get("giro", 0)), 3, "Z")
+    cam.matrix_world = Matrix.Translation(ojo) @ R.to_4x4()
+    cam.data.sensor_fit, cam.data.sensor_width, cam.data.lens = "HORIZONTAL", 36, r.get("lente", 28) * 1.55 * camara.get("zoom", 1)  # el cuadro es vertical
+    cam.data.clip_start, cam.data.clip_end = .03, 600
+    sol.matrix_world = Vector(r.get("sol", (-.55, -.5, .9))).to_track_quat("Z", "Y").to_matrix().to_4x4()
+    return (tuple(ojo), [list(x) for x in R], 18 / cam.data.lens), r.get("ef", {})
+
+
+def revelar(png, paleta, vista, ef, semilla):
+    """Render + entintado -> PNG."""
+    exr = png.with_name(f"_{os.getpid()}.exr")
+    bpy.context.scene.render.filepath = str(exr)
+    bpy.ops.render.render(write_still=True)
+    acabado.pintar(exr, png, paleta, vista, ef, semilla)
+    exr.unlink()
+
+
 def principal():
     arg = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     q = argparse.ArgumentParser()
@@ -53,15 +102,7 @@ def principal():
     E = importlib.import_module(o.escena)
     C = Path(o.salida).resolve()
     C.mkdir(parents=True, exist_ok=True)
-    s, cam, sol = preparar(o.ancho, round(o.ancho * 16 / 9), o.muestras)
-    M, paleta = materiales(o.mundo), MUNDOS[o.mundo]
-    fijo, vivo = (bpy.data.collections.new(n) for n in ("fijo", "vivo"))
-    s.collection.children.link(fijo), s.collection.children.link(vivo)
-    d = Dibujo()
-    escenario.montanas(d), escenario.pasarela(d)
-    d.poner(fijo, M, liso=False)
-    for ob in fijo.objects:
-        ob.visible_shadow = "roca" not in ob.name  # lejos de todo: solo gastaría tiempo
+    montar_escena(o.mundo, o.ancho, o.muestras)
     lista = dibujos(E, json.loads(Path(o.ritmo).read_text(encoding="utf-8")) if o.ritmo else None)
     (C / "dibujos.json").write_text(json.dumps(dict(fps=FPS, lista=lista)))
     unicos = sorted({b for _, b in lista}) if not o.t else [round(float(x) * FPS) for x in o.t.split(",")]
@@ -72,24 +113,8 @@ def principal():
             continue
         t0, t = time.time(), f / FPS
         p = next((p for p in E.PLANOS if t < p["t1"] - 1e-6), E.PLANOS[-1])
-        for ob in list(vivo.objects):
-            m = ob.data
-            bpy.data.objects.remove(ob), bpy.data.meshes.remove(m)
-        d = Dibujo(f)
-        r = p["dibuja"](d, t, (t - p["t0"]) / (p["t1"] - p["t0"]))  # -> dict(cam, mira, lente, giro, sol, ef, vacio)
-        d.poner(vivo, M)
-        fijo.hide_render = bool(r.get("vacio"))
-        ojo, mira = Vector(r["cam"]), Vector(r["mira"])
-        R = (mira - ojo).to_track_quat("-Z", "Y").to_matrix() @ Matrix.Rotation(math.radians(r.get("giro", 0)), 3, "Z")
-        cam.matrix_world = Matrix.Translation(ojo) @ R.to_4x4()
-        cam.data.sensor_fit, cam.data.sensor_width, cam.data.lens = "HORIZONTAL", 36, r.get("lente", 28) * 1.55  # el cuadro es vertical
-        cam.data.clip_start, cam.data.clip_end = .03, 600
-        sol.matrix_world = Vector(r.get("sol", (-.55, -.5, .9))).to_track_quat("Z", "Y").to_matrix().to_4x4()
-        exr = C / f"_{os.getpid()}.exr"
-        s.render.filepath = str(exr)
-        bpy.ops.render.render(write_still=True)
-        acabado.pintar(exr, png, paleta, (tuple(ojo), [list(x) for x in R], 18 / cam.data.lens), r.get("ef", {}), f)
-        exr.unlink()
+        vista, ef = colocar(p, t, (t - p["t0"]) / (p["t1"] - p["t0"]), f)
+        revelar(png, MUNDOS[o.mundo], vista, ef, f)
         print(f"DIBUJO {f} {time.time() - t0:.1f}s", flush=True)
     print("LISTO", flush=True)
 

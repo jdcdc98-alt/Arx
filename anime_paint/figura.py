@@ -5,7 +5,7 @@ import math
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-from malla import V, catmull, mezcla, suave
+from malla import grupo, V, catmull, mezcla, suave
 
 NEUTRA = dict(raiz=(0, 0, 0), rumbo=0, pelvis=(0, 0, .97), pecho=(0, .02, 1.30), giro=0, cadera=0,
               cabeza=(0, 0, 0),  # giro, inclinación, ladeo en grados
@@ -238,6 +238,7 @@ def pincel(d, c, e, carga=1., viento=V((0, 0, 0)), fase=0.):
     return base
 
 
+@grupo("Char_A")
 def guerrera(d, pose):
     p = {**NEUTRA, **pose}
     W = Matrix.Translation(p["raiz"]) @ Matrix.Rotation(math.radians(p["rumbo"]), 4, "Z")

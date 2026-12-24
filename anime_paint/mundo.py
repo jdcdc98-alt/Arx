@@ -4,9 +4,10 @@ import random
 
 from mathutils import Vector, noise
 
-from malla import V, catmull, mezcla, suave
+from malla import V, catmull, grupo, mezcla, suave
 
 
+@grupo("BG_Bridge")
 def pasarela(d, y0=-9, y1=46, ancho=3.0):
     r = random.Random(5)
     n = 15
@@ -31,6 +32,7 @@ def pasarela(d, y0=-9, y1=46, ancho=3.0):
                 d.caja("viga", (x - .025, y + q - .025, 0), (x + .025, y + q + .025, .72))
 
 
+@grupo("BG_Bridge")
 def montanas(d):
     for capa, (R, alto, base) in enumerate(((62, 15, -26), (100, 34, -34), (155, 58, -40))):
         A, S, v = 260, 30, []
@@ -49,6 +51,7 @@ def montanas(d):
         d.malla(f"roca{capa}", v, c, [(x * .05, y * .05, z * .05) for x, y, z in v])
 
 
+@grupo("Char_B")
 def serpiente(d, camino, abre=.5, grosor=.62, fase=0., semilla=1, mira=None):
     """camino: puntos de la cola a la nuca. abre: 0 boca cerrada, 1 abierta del todo."""
     r = random.Random(semilla)

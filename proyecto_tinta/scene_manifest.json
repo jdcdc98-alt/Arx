@@ -1,0 +1,13 @@
+{
+  "scene": "duelo", "world": "tinta", "fps": 30, "width": 1080, "height": 1920, "samples": 64, "preview_samples": 16,
+  "shots": [
+    {"id": "shot_01", "duration": 1.8, "hide": [], "camera": {"mueve": [0, 0, 0], "zoom": 1, "giro": 0}, "que_pasa": "Gira el pincel y se pone en guardia; la serpiente se levanta"},
+    {"id": "shot_02", "duration": 1.2, "hide": [], "camera": {}, "que_pasa": "Primer plano: parpadea y sonríe"},
+    {"id": "shot_03", "duration": 0.8, "hide": [], "camera": {}, "que_pasa": "La serpiente se lanza a cámara"},
+    {"id": "shot_04", "duration": 1.1, "hide": [], "camera": {}, "que_pasa": "Se agacha y salta"},
+    {"id": "shot_05", "duration": 1.0, "hide": [], "camera": {}, "que_pasa": "Suspendida en el aire, descarga el tajo"},
+    {"id": "shot_06", "duration": 0.3, "hide": [], "camera": {}, "que_pasa": "Cuadros de impacto en blanco y negro"},
+    {"id": "shot_07", "duration": 1.8, "hide": [], "camera": {}, "que_pasa": "La serpiente revienta en tinta; aterriza"},
+    {"id": "shot_08", "duration": 2.2, "hide": [], "camera": {}, "que_pasa": "Calma: se incorpora y abre los ojos"}
+  ]
+}

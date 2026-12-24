@@ -21,3 +21,6 @@ Instalarla ejecuta código de terceros: pide permiso antes. En un entorno aparte
 Lee `VIDEO.md`, `video/timeline.md` y `storyboard.jpg`. `--no-vlm` evita subir el vídeo a otro servicio. Sus planes de «remake» apuntan a generadores de vídeo de pago: ignóralos, aquí se dibuja con Blender. Sin revisar las imágenes, su veredicto «IA o 3D» es poco fiable.
 
 Antes del render final haz un borrador barato para juzgar el movimiento: `--ancho 270 --muestras 1 --fps 15`. No uses `--ritmo` si quieren fluidez máxima.
+
+## Proyecto por planos
+`proyecto_tinta/` aplica las reglas de quien encargó el motor (paleta `tinta`, manifiesto, archivo maestro, PNG por plano). Lee su `CLAUDE.md` antes de tocar nada ahí. Es la forma preferida de trabajar.

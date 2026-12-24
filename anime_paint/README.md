@@ -5,7 +5,7 @@ Motor de animación anime sobre Blender 5.3. No mueve un muñeco articulado: **c
 ## Las reglas del estilo
 1. **Movimiento fluido.** 30 cuadros por segundo y cada cuadro es un dibujo nuevo (`paso=1`). Las poses se enlazan con `F.secuencia([(segundo, pose), ...])`, nada queda quieto en las pausas (respiración, viento, pulso de cámara) y el contraste lo da la velocidad: suspender, disparar, frenar. `paso=2` o `3` da el aspecto entrecortado clásico, solo si lo piden.
 2. **El golpe son 8 cuadros de tinta:** silueta, estallido, negativo y blanco. Luego vuelve el color.
-3. **Un mundo = una paleta corta.** `dia`, `neon` y `gris` (en este, solo brilla la pintura).
+3. **Un mundo = una paleta corta.** `tinta` (la principal: negro, nieve, rojo y cian), `dia`, `neon` y `gris` (en este, solo brilla la pintura).
 4. **Contraste de tamaño:** rival enorme, protagonista pequeña, cámara baja e inclinada.
 5. **Sombras en bloque** con forma de pliegue; línea gruesa fuera y fina dentro.
 6. **Final en calma** después del caos.
