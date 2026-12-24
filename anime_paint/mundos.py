@@ -47,7 +47,8 @@ def materiales(mundo):
         M[f"tabla{i}"] = tono(f"tabla{i}", m[k], 0, (11, .38, 1), .25, .006)
     M["viga"] = tono("viga", m["viga"], .06, (3, 3, 3), .3, .006)
     for i in range(3):
-        M[f"roca{i}"] = tono(f"roca{i}", m["rocas"][i], .42, (3.2, 3.2, 5), .36, .008 if i < 2 else 0)
-    for k, c in (("tinta_plana", m["tinta"][0]), ("ojo", "#f6f3ee"), ("iris", m["iris"]), ("labio", m.get("labio", m["marca"][0])), ("pintura", m["marca"][1]), ("pintura2", m["marca"][0])):
+        M[f"roca{i}"] = tono(f"roca{i}", m["rocas"][i], .50, (5.5, 5.5, 1.3), .36, .004 if i < 1 else 0)
+    osc = lambda h, k: "#" + "".join(f"{int(int(h[i:i + 2], 16) * k):02x}" for i in (1, 3, 5))
+    for k, c in (("iris2", osc(m["iris"], .38)), ("parpado", m["tela"][1]), ("linea", osc(m["piel"][0], .45)), ("rubor", m["piel"][0]), ("tinta_plana", m["tinta"][0]), ("ojo", "#f6f3ee"), ("iris", m["iris"]), ("labio", m.get("labio", m["marca"][0])), ("pintura", m["marca"][1]), ("pintura2", m["marca"][0])):
         M[k] = tono(k, (c,), None)
     return M

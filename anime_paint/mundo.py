@@ -42,7 +42,8 @@ def montanas(d):
                 h = k / A * math.tau
                 q = V((math.cos(h) * 3.1, math.sin(h) * 3.1, capa * 9.))
                 pico = .5 + .5 * noise.noise(q * (1.0 + capa * .15)) + .32 * (1 - abs(noise.noise(q * 3.1)) * 2) + .12 * noise.noise(q * 9)
-                z = base + (alto * max(.05, pico) - base) * s
+                lado = suave((abs(math.cos(h)) - .28) / .5)  # paredes altas a los lados, valle al fondo
+                z = base + (alto * max(.05, pico) * (1 + (1.9, 1.1, .5)[capa] * lado) - base) * s
                 w = V((q.x * 4, q.y * 4, s * 3.2 + capa))
                 dr = 9 * (1 - abs(noise.noise(w * .9)) * 2) + 4.5 * (1 - abs(noise.noise(w * 2.3)) * 2) + 1.6 * noise.noise(w * 6)
                 rr = R + s * 16 - dr * (R / 90)

@@ -87,8 +87,8 @@ def p1(d, t, k):
     bicho(d, t, (1.5 + math.sin(t * 2.4) * .35, 11.4 - s * 1.3, 1.0 + 7.0 * s), (0, 0, 1.6), .12 + .88 * suave(R(1.0, 1.5, t)), .25 + .75 * s)
     W.mancha(d, "tinta_plana", (.6, 16.5, 0), 2.4 + s * .7, 3)
     W.gotas(d, (.6, 16, .3), (0, -.2, 1), 46, .10 + t * .5, 9, .5, 4, tam=.17)
-    petalos(d, t, (0, 1.5, 1.6))
-    return dict(cam=V((1.60 - .50 * suave(k), -3.4 + .75 * suave(k), .40 - .08 * k)) + mano_viva(t), mira=V((.65, 6, 3.35 + .35 * suave(k))), lente=21 + 2 * k, giro=-4 - 4 * k, sol=SOL,
+    petalos(d, t, (0, 1.5, 2.2), 70, 3.6)
+    return dict(cam=V((1.60 - .50 * suave(k), -3.4 + .75 * suave(k), .40 - .08 * k)) + mano_viva(t), mira=V((.65, 6, 3.35 + .35 * suave(k))), lente=24 + 2.5 * k, giro=-4 - 4 * k, sol=SOL,
                 ef=dict(velocidad=dict(x=.55, y=.32, r=.62, k=.6 * math.sin(math.pi * R(1.25, 1.75, t)))))
 
 
@@ -97,7 +97,7 @@ def p2(d, t, k):
     s = t - T1
     q = suave(R(.42, .80, s))
     parp = 1 - math.sin(math.pi * R(.20, .36, s))
-    H = F.guerrera(d, {**respira(GUARDIA, t), "cabeza": (22 + 9 * suave(k), -2 - 6 * suave(k), 3 + 3 * k), "ojos": max(.04, (1.0 - .32 * q) * parp), "ceja": .50 + .5 * q, "boca": .04 + .44 * suave(R(.5, .95, s)),
+    H = F.guerrera(d, {**respira(GUARDIA, t), "cabeza": (22 + 9 * suave(k), -2 - 6 * suave(k), 3 + 3 * k), "pincel": (.16, .16, .62), "ojos": max(.04, (.90 - .28 * q) * parp), "ceja": .50 + .5 * q, "boca": .04 + .44 * suave(R(.5, .95, s)),
                        "viento": (.80 + .12 * math.sin(t * 2.8), -.25, .10 + .06 * math.sin(t * 3.7)), "fase": F1(t)})
     v = H.to_3x3()
     petalos(d, t, H.translation + v @ V((0, -1.1, 0)), 12, .8)  # por detrás: nunca tapan la cara
@@ -132,8 +132,8 @@ def p4(d, t, k):
 
 def arco(d, a, b, mat="pintura", ancho=.42, semilla=4):
     """La pincelada: rodea a la guerrera y abre a la serpiente."""
-    c = V((0, 5.9, 2.6))
-    pts = [c + V((math.cos(h) * 2.4, math.sin(h) * 2.0, .85 - 1.5 * i / 9)) for i, h in enumerate([math.radians(-50 + 230 * j / 9) for j in range(10)])]
+    c = V((-.25, 5.9, 2.45))
+    pts = [c + V((math.cos(h) * 1.25, math.sin(h) * 1.7, .60 - 1.5 * i / 9)) for i, h in enumerate([math.radians(-50 + 230 * j / 9) for j in range(10)])]
     W.brochazo(d, mat, pts, ancho, a, b, semilla, normal=(.10, -.25, 1))
 
 
@@ -143,12 +143,12 @@ def p5(d, t, k):
     g = F.secuencia([(0, SALTO), (.45, CIMA), (.62, mas(CIMA, raiz=(0, 4.25, 1.66), giro=-88)), (.92, CORTE), (1.0, mas(CORTE, raiz=(0, 5.45, 1.38), giro=68))], s)
     q = suave(R(.64, .94, s))
     F.guerrera(d, {**g, "viento": (.05 - .3 * math.sin(math.pi * q), -.85 - .3 * q, -.10 - .15 * k), "fase": F1(t)})
-    bicho(d, t, (-.1 + math.sin(t * 4) * .15, 10.6 - 1.5 * suave(k), 3.4 - .3 * k), (0, 3.5, 2.6), .75 + .25 * suave(k), 1)
+    bicho(d, t, (-1.9 + math.sin(t * 4) * .15, 13.0 - 1.7 * suave(k), 4.0 - .4 * k), (-1.0, 3.5, 2.4), .75 + .25 * suave(k), 1)
     if q > .04:
         arco(d, max(0, q - .8), q)
         W.gotas(d, (1.6 - 3 * q, 7.0, 2.6), (-1, .4, .3), 26, .04 + .14 * q, 6, .7, 5, "pintura", .06)
     y = g["raiz"][1]
-    return dict(cam=V((2.75, 1.0 + (y - 2.6) * .55, .95 + .25 * k)) + mano_viva(t, 1 + 3 * q), mira=(-.15, y + 2.25, 2.55), lente=16, giro=-12 + 10 * suave(k), sol=(-.4, -.9, .8),
+    return dict(cam=V((2.35, 1.35 + (y - 2.6) * .80, 1.05 + .25 * k)) + mano_viva(t, 1 + 3 * q), mira=(-.25, y + 1.45, 2.30), lente=17.5, giro=-12 + 10 * suave(k), sol=(-.4, -.9, .8),
                 ef=dict(fondo_barrido=dict(x=.48, y=.5, k=.04 + .20 * q, desde=13), velocidad=dict(x=.48, y=.5, r=.60, k=.25 + .6 * q)))
 
 
@@ -164,7 +164,7 @@ def p6(d, t, k):
 def p7(d, t, k):
     """La serpiente revienta en tinta detrás de ella, que aterriza mirando a cámara."""
     s = t - T6
-    g = F.secuencia([(0, mas(CORTE, raiz=(0, 0, .55), giro=30)), (.20, mas(CAIDA, pelvis=(0, 0, .50), pecho=(.03, .17, .78), cabeza=(-12, -12, 0))), (.55, CAIDA), (1.8, mas(CAIDA, pelvis=(0, 0, .60), pecho=(.02, .11, .91)))], s)
+    g = F.secuencia([(0, mas(CAIDA, raiz=(0, 0, .62), pecho=(.03, .16, .98), pelvis=(0, 0, .72), giro=26, eje=(.62, -.66, .30), manoI=(-.42, .30, .95))), (.20, mas(CAIDA, pelvis=(0, 0, .50), pecho=(.03, .17, .78), cabeza=(-12, -12, 0))), (.55, CAIDA), (1.8, mas(CAIDA, pelvis=(0, 0, .60), pecho=(.02, .11, .91)))], s)
     w = saca(R(0, 1.0, s))
     F.guerrera(d, {**respira(g, t, w), "rumbo": 180, "viento": (.95 - .25 * w, -.75 + .40 * w, .02 + .08 * math.sin(t * 3)), "fase": F1(t)})
     x = .08 + saca(R(0, 1.7, s)) * .60 + s * .05
