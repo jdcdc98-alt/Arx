@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-FPS, SR = 24, 48000
+SR = 48000
 azar = np.random.default_rng(5)
 
 
@@ -81,7 +81,8 @@ def principal():
     q.add_argument("carpeta", type=Path), q.add_argument("salida", type=Path), q.add_argument("--escena", default="duelo")
     o = q.parse_args()
     C = o.carpeta.resolve()
-    lista = json.loads((C / "dibujos.json").read_text())
+    datos = json.loads((C / "dibujos.json").read_text())
+    FPS, lista = datos["fps"], datos["lista"]
     faltan = [b for _, b in lista if not (C / f"d{b:04d}.png").exists()]
     if faltan:
         raise SystemExit(f"Faltan dibujos: {sorted(set(faltan))[:10]}")

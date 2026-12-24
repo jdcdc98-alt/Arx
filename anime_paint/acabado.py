@@ -165,6 +165,14 @@ def pintar(exr, png, mundo, cam, ef, dibujo=0):
     q = np.clip((el + .10) / .95 + trama, 0, 1)[..., None] ** .8
     cielo = c0 + (c1 - c0) * q
     N = [hexa(q) for q in mundo["niebla"]]
+    # nubes de brocha: cuerpo claro, panza en sombra
+    u, v = az * 2.6 + 3.1, el * 5.2 - .25 * np.cos(az * 3)
+    forma = lambda b: ruido(u, v + b, 4) + .16 * (ruido(u * 5, (v + b) * 5, 2) - .5) - .30 * np.abs(el - .42)
+    nube, luz = suaviza((forma(0) > .53) * 1., 1.6 * k), suaviza((forma(.16) > .53) * 1., 7 * k)
+    c_luz = N[2] + (1 - N[2]) * (.45 if "brillo" not in mundo else 0)
+    c_som = N[1] + (c1 - N[1]) * .35
+    col = c_luz + (c_som - c_luz) * luz[..., None]
+    cielo = cielo + (col - cielo) * (nube * paso(.10, .34, el) * .62)[..., None]
 
     def niebla(base, cuanto, u, v):
         t = ruido(u, v, 4)
@@ -193,7 +201,7 @@ def pintar(exr, png, mundo, cam, ef, dibujo=0):
     if ef.get("velocidad"):
         e = ef["velocidad"]
         for col, s, corte in ((np.ones(3, "f4") * .97, 0, .72), (hexa(mundo["linea"]), 31, .74)):
-            m = lineas_velocidad(W, H, e["x"], e["y"], e.get("r", .5), s + dibujo * 3.7, 150, corte) * e.get("k", .9)
+            m = lineas_velocidad(W, H, e["x"], e["y"], e.get("r", .5), s + (dibujo // 2) * 3.7, 150, corte) * e.get("k", .9)
             sal = sal + (col - sal) * m[..., None]
     if "brillo" in mundo:  # la pintura ilumina lo que tiene cerca
         col, fz = hexa(mundo["brillo"][0]), mundo["brillo"][1]
@@ -205,6 +213,6 @@ def pintar(exr, png, mundo, cam, ef, dibujo=0):
         sal = sal + (hexa(mundo["choque"][1]) - sal) * m[..., None]
     if ef.get("blanco"):
         sal = sal + (hexa(mundo["choque"][0]) - sal) * ef["blanco"]
-    papel = (ruido(x / (2.3 * k), y / (2.3 * k), 2) - .5) * .022 + (ruido(x / (90 * k), y / (90 * k), 3, dibujo % 3) - .5) * .035
+    papel = (ruido(x / (2.3 * k), y / (2.3 * k), 2) - .5) * .022 + (ruido(x / (90 * k), y / (90 * k), 3, dibujo // 4 % 3) - .5) * .035
     v = 1 - .16 * paso(.55, 1.05, np.hypot((x / W - .5), (y / H - .5) * 1.1) * 1.4)
     guardar(png, (sal * (1 + papel[..., None])) * v[..., None])

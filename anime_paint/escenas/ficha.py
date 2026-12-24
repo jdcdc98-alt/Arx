@@ -24,4 +24,4 @@ def cara(d, t, k):
 
 
 FIN = 3
-PLANOS = [dict(t0=i, t1=i + 1, paso=24, dibuja=f) for i, f in enumerate((cuerpo, espalda, cara))]
+PLANOS = [dict(t0=i, t1=i + 1, paso=999, dibuja=f) for i, f in enumerate((cuerpo, espalda, cara))]

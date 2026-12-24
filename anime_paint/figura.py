@@ -11,7 +11,7 @@ NEUTRA = dict(raiz=(0, 0, 0), rumbo=0, pelvis=(0, 0, .97), pecho=(0, .02, 1.30),
               cabeza=(0, 0, 0),  # giro, inclinación, ladeo en grados
               pieI=(-.12, 0, .08), pieD=(.12, 0, .08), rodI=(-.2, 1, 0), rodD=(.2, 1, 0),
               manoI=(-.32, .05, .85), manoD=(.32, .05, .85), codI=(-.6, -1, -.3), codD=(.6, -1, -.3),
-              pincel=None, eje=(0, 0, 1), agarre=(None, None), viento=(0, -.3, 0), ojos=1., boca=.3, ceja=.5, fase=0.)
+              pincel=None, eje=(0, 0, 1), agarre=(.26, -.26), toma=(1, 1), viento=(0, -.3, 0), ojos=1., boca=.3, ceja=.5, fase=0.)
 
 
 def entre(a, b, k):
@@ -20,12 +20,45 @@ def entre(a, b, k):
     sal = {}
     for c in a:
         x, y = a[c], b[c]
-        if x is None or y is None or c == "agarre":
+        if x is None or y is None:
             sal[c] = x if k < .5 else y
         elif isinstance(x, (tuple, list)):
             sal[c] = tuple(mezcla(p, q, k) for p, q in zip(x, y))
         else:
             sal[c] = mezcla(x, y, k)
+    return sal
+
+
+def secuencia(claves, t):
+    """Movimiento continuo por varias poses: [(segundo, pose), ...]. Pasa por todas sin frenar en cada una."""
+    ts = [c[0] for c in claves]
+    if t <= ts[0]:
+        return {**NEUTRA, **claves[0][1]}
+    if t >= ts[-1]:
+        return {**NEUTRA, **claves[-1][1]}
+    i = max(j for j in range(len(ts) - 1) if ts[j] <= t)
+    p = [{**NEUTRA, **claves[max(0, min(len(ts) - 1, j))][1]} for j in range(i - 1, i + 3)]
+    q = [ts[max(0, min(len(ts) - 1, j))] for j in range(i - 1, i + 3)]
+    h = q[2] - q[1]
+    u = (t - q[1]) / h
+
+    def curva(a, b, c, d):
+        m1 = (c - a) / (q[2] - q[0]) * h if i > 0 else 0
+        m2 = (d - b) / (q[3] - q[1]) * h if i + 2 < len(ts) else 0
+        if (b - a) * (c - b) <= 0:  # sin rebotes en los extremos
+            m1 = 0
+        if (c - b) * (d - c) <= 0:
+            m2 = 0
+        return b * (2 * u ** 3 - 3 * u * u + 1) + m1 * (u ** 3 - 2 * u * u + u) + c * (3 * u * u - 2 * u ** 3) + m2 * (u ** 3 - u * u)
+    sal = {}
+    for c in p[1]:
+        v = [x[c] for x in p]
+        if any(x is None for x in v):
+            sal[c] = v[1] if u < .5 else v[2]
+        elif isinstance(v[1], (tuple, list)):
+            sal[c] = tuple(curva(*w) for w in zip(*v))
+        else:
+            sal[c] = curva(*v)
     return sal
 
 
@@ -264,11 +297,12 @@ def guerrera(d, pose):
     # brazos
     ej = (G @ V(p["eje"])).normalized()
     pc = w(p["pincel"]) if p["pincel"] else None
-    for s, m, cod, g in ((-1, p["manoI"], p["codI"], p["agarre"][0]), (1, p["manoD"], p["codD"], p["agarre"][1])):
+    for s, m, cod, g, fz in ((-1, p["manoI"], p["codI"], p["agarre"][0], p["toma"][0]), (1, p["manoD"], p["codD"], p["agarre"][1], p["toma"][1])):
         h = pec + col * .085 + hx * (s * .165)
-        toma = pc is not None and g is not None
-        meta = pc + ej * g if toma else w(m)
-        mu = meta + (h - meta).normalized() * .055 if toma else meta
+        fz = suave(fz) if pc is not None else 0
+        toma = fz > .6
+        meta = mezcla(w(m), pc + ej * g, fz) if fz else w(m)
+        mu = meta + (h - meta).normalized() * (.055 * fz)
         c, mu = dobla(h, mu, .275, .265, G @ V(cod))
         d.bola("abrigo", h - hx * (s * .022), .064, 14, ident=cuerpo)
         d.tubo("abrigo", [h - hx * (s * .02), mezcla(h, c, .5), c, mezcla(c, mu, .5), mezcla(c, mu, .80) + vt * .015], [.066, .062, .060, .078, .104], 16, .85, onda=.04, ident=cuerpo)

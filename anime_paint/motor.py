@@ -1,6 +1,7 @@
 """Anime Paint: dibuja una escena.
   blender -b --factory-startup -P anime_paint/motor.py -- duelo SALIDA [--mundo dia] [--ancho 720] [--t 0.5,2.1] [--parte 0/3]
-Con --t saca imágenes sueltas; sin él, la película. Los dibujos ya hechos no se repiten."""
+Con --t saca imágenes sueltas; sin él, la película. Los dibujos ya hechos no se repiten.
+  --fps 30: cuadros por segundo (todos distintos si la escena usa paso 1)."""
 import argparse
 import importlib
 import json
@@ -21,7 +22,7 @@ from malla import Dibujo
 from mundos import MUNDOS, materiales
 from pintura import preparar
 
-FPS = 24
+FPS = 30  # se cambia con --fps
 
 
 def dibujos(E, ritmo=None):
@@ -45,8 +46,10 @@ def principal():
     q = argparse.ArgumentParser()
     q.add_argument("escena"), q.add_argument("salida")
     q.add_argument("--mundo", default="dia"), q.add_argument("--ancho", type=int, default=720)
-    q.add_argument("--muestras", type=int, default=8), q.add_argument("--t"), q.add_argument("--parte", default="0/1"), q.add_argument("--ritmo")
+    q.add_argument("--muestras", type=int, default=4), q.add_argument("--t"), q.add_argument("--parte", default="0/1"), q.add_argument("--ritmo"), q.add_argument("--fps", type=int, default=30)
     o = q.parse_args(arg)
+    global FPS
+    FPS = o.fps
     E = importlib.import_module(o.escena)
     C = Path(o.salida).resolve()
     C.mkdir(parents=True, exist_ok=True)
@@ -57,8 +60,10 @@ def principal():
     d = Dibujo()
     escenario.montanas(d), escenario.pasarela(d)
     d.poner(fijo, M, liso=False)
+    for ob in fijo.objects:
+        ob.visible_shadow = "roca" not in ob.name  # lejos de todo: solo gastaría tiempo
     lista = dibujos(E, json.loads(Path(o.ritmo).read_text(encoding="utf-8")) if o.ritmo else None)
-    (C / "dibujos.json").write_text(json.dumps(lista))
+    (C / "dibujos.json").write_text(json.dumps(dict(fps=FPS, lista=lista)))
     unicos = sorted({b for _, b in lista}) if not o.t else [round(float(x) * FPS) for x in o.t.split(",")]
     i, n = map(int, o.parte.split("/"))
     for f in unicos[i::n]:
