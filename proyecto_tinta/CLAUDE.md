@@ -39,3 +39,6 @@ El cielo y las líneas de velocidad se pintan en el acabado, no están en el .bl
     blender --background master_style.blend --python scripts/render_shot.py -- --manifest scene_manifest.json --shot shot_01
     blender --background master_style.blend --python scripts/render_shot.py -- --shot all
     python scripts/assemble.py
+
+## 7. Si Blender se cierra solo
+Vuelve a lanzar el mismo comando: sigue donde se quedó. En servidores Linux sin tarjeta gráfica ocurre a los ~98 cuadros por proceso (límite `vm.max_map_count`); ahí, reparte con `--part 0/4`, `1/4`... o relanza.
