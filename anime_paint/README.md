@@ -3,7 +3,7 @@
 Motor de animación anime sobre Blender 5.3. No mueve un muñeco articulado: **cada dibujo se construye desde cero** a partir de una pose, se colorea con 2 o 3 tonos y se entinta. Es independiente del motor de bloques.
 
 ## Las reglas del estilo
-1. **El tiempo no es parejo.** Cada dibujo dura 3 o 4 cuadros en las pausas, 2 en la acción y 1 en el golpe (`paso` en cada plano).
+1. **El tiempo no es parejo.** Cada dibujo dura 3 o 4 cuadros en las pausas, 1 o 2 en la acción y 1 en el golpe (`paso` en cada plano).
 2. **El golpe son 8 cuadros de tinta:** silueta, estallido, negativo y blanco. Luego vuelve el color.
 3. **Un mundo = una paleta corta.** `dia`, `neon` y `gris` (en este, solo brilla la pintura).
 4. **Contraste de tamaño:** rival enorme, protagonista pequeña, cámara baja e inclinada.
@@ -19,6 +19,11 @@ Solo unas imágenes (segundos 1,25 y 4,9):
 
     blender -b --factory-startup -P anime_paint/motor.py -- duelo salida/prueba --mundo neon --ancho 540 --t 1.25,4.9
 
+Estudiar una referencia cuadro a cuadro (dibujos, cortes, impactos y colores) y usar su ritmo:
+
+    python anime_paint/estudiar.py referencia.mp4 salida/estudio
+    blender -b --factory-startup -P anime_paint/motor.py -- duelo salida/otra --ritmo salida/estudio/estilo.json
+
 Si se corta, repite la orden: los dibujos ya hechos se conservan. Si cambias la escena, usa otra carpeta o borra los dibujos viejos. Necesita Blender 5.3, `ffmpeg` y Python con `numpy`.
 
 ## Archivos
@@ -31,6 +36,7 @@ Si se corta, repite la orden: los dibujos ya hechos se conservan. Si cambias la 
 | `figura.py` | Guerrera del pincel: poses, cara, pelo, ropa y manos |
 | `mundo.py` | Pasarela, montañas, serpiente, gotas, manchas y pinceladas |
 | `acabado.py` | Línea de tinta, cielo, niebla, velocidad e impactos |
+| `estudiar.py` | Mide una referencia: `estilo.json`, `estilo.md` y una lámina por plano |
 | `montar.py` | Sonido sintetizado y vídeo a −14 LUFS |
 | `escenas/` | `duelo` (muestra) y `ficha` (revisar el personaje) |
 

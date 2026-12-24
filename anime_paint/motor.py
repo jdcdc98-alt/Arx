@@ -24,15 +24,17 @@ from pintura import preparar
 FPS = 24
 
 
-def dibujos(E):
-    """Lista de (cuadro, cuadro que se dibuja): cada plano decide cuántos cuadros dura cada dibujo."""
+def dibujos(E, ritmo=None):
+    """Lista de (cuadro, cuadro que se dibuja): cada plano decide cuántos cuadros dura cada dibujo.
+    ritmo: estilo.json de estudiar.py; entonces los dibujos cambian en los mismos cuadros que en la referencia."""
+    marca = {round(x * FPS / ritmo["fps"]) for x in ritmo["dibujos"]} if ritmo else None
     sal, ult = [], None
     for f in range(round(E.FIN * FPS)):
         t = f / FPS
         p = next(p for p in E.PLANOS if t < p["t1"] - 1e-6)
         ini = round(p["t0"] * FPS)
         ps = p["paso"](t) if callable(p["paso"]) else p["paso"]
-        if ult is None or ult[1] is not p or f - ult[0] >= ps or f == ini:
+        if ult is None or ult[1] is not p or f == ini or (f in marca if marca and f < max(marca) else f - ult[0] >= ps):
             ult = (f, p)
         sal.append((f, ult[0]))
     return sal
@@ -43,7 +45,7 @@ def principal():
     q = argparse.ArgumentParser()
     q.add_argument("escena"), q.add_argument("salida")
     q.add_argument("--mundo", default="dia"), q.add_argument("--ancho", type=int, default=720)
-    q.add_argument("--muestras", type=int, default=8), q.add_argument("--t"), q.add_argument("--parte", default="0/1")
+    q.add_argument("--muestras", type=int, default=8), q.add_argument("--t"), q.add_argument("--parte", default="0/1"), q.add_argument("--ritmo")
     o = q.parse_args(arg)
     E = importlib.import_module(o.escena)
     C = Path(o.salida).resolve()
@@ -55,7 +57,7 @@ def principal():
     d = Dibujo()
     escenario.montanas(d), escenario.pasarela(d)
     d.poner(fijo, M, liso=False)
-    lista = dibujos(E)
+    lista = dibujos(E, json.loads(Path(o.ritmo).read_text(encoding="utf-8")) if o.ritmo else None)
     (C / "dibujos.json").write_text(json.dumps(lista))
     unicos = sorted({b for _, b in lista}) if not o.t else [round(float(x) * FPS) for x in o.t.split(",")]
     i, n = map(int, o.parte.split("/"))
