@@ -1,0 +1,42 @@
+{
+  "name": "@arx/historias",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plantilla de historia en video (vertical) con personajes de bloques intercambiables, hecha con Remotion.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render HistoriaReto out/historia.mp4",
+    "render:ejemplo": "remotion render HistoriaReto out/historia-ejemplo.mp4 --props=./props-ejemplo.json",
+    "miniatura": "remotion still Miniatura out/miniatura.png",
+    "revisar": "tsc --noEmit",
+    "render:3d": "remotion render HistoriaReto3D out/historia-3d.mp4 --gl=angle",
+    "miniatura:3d": "remotion still Miniatura3D out/miniatura-3d.png --gl=angle",
+    "render:completa": "remotion render HistoriaCompleta3D out/historia-completa-3d.mp4 --gl=angle",
+    "miniatura:completa": "remotion still MiniaturaCompleta3D out/miniatura-completa-3d.png --gl=angle"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "@remotion/three": "4.0.551",
+    "@remotion/zod-types": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "three": "0.188.0",
+    "zod": "4.6.7",
+    "@arx/personaje": "*",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "@remotion/player": "4.0.551",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/three": "0.188.0",
+    "typescript": "5.9.3"
+  },
+  "exports": {
+    "./Escaparate": "./src/Escaparate.tsx"
+  }
+}

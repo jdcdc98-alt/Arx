@@ -1,0 +1,35 @@
+{
+  "titulo": "La casa del final de la calle",
+  "subtitulo": "Parte 1",
+  "colorNeon": "#39ff88",
+  "protagonista": {
+    "nombre": "Dani",
+    "imagen": "ejemplos/cara-ejemplo.svg",
+    "modoImagen": "cara",
+    "colorPiel": "#ffb347",
+    "colorPelo": "#3b1f0e",
+    "colorCamisa": "#ff2bd6",
+    "colorPantalon": "#1f2a44"
+  },
+  "amigo": {
+    "nombre": "Robo",
+    "imagen": "ejemplos/personaje-ejemplo.svg",
+    "modoImagen": "completo",
+    "colorPiel": "#c3cad8",
+    "colorPelo": "#9aa4b8",
+    "colorCamisa": "#00e5ff",
+    "colorPantalon": "#5b6478"
+  },
+  "dialogos": {
+    "reto": "{protagonista}, ¿te atreves a entrar ahí?",
+    "acepta": "Claro. Yo no le tengo miedo a nada.",
+    "ruido": "...¿Escuchaste eso?",
+    "niega": "Mis sensores no detectan nada.",
+    "mirando": "{amigo}... algo me está mirando.",
+    "sorpresa": "¿Un gato? ¿EN SERIO?",
+    "remate": "Te dije que no era nada.",
+    "misterio": "Oye... ¿y quién prendió la luz?"
+  },
+  "textoFinal": "¿Quién prendió la luz?",
+  "textoSeguir": "Sígueme para la parte 2"
+}

@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-noche: #0a0610;
+  --color-cripta: #150d1f;
+  --color-piedra: #1f1430;
+  --color-nervio: #44305f;
+  --color-hueso: #efe6f3;
+  --color-ceniza: #b3a2c6;
+  --color-neon: #ff3fc8;
+  --color-alerta: #ff8a7a;
+  --font-gotica: 'Grenze Gotisch Variable', serif;
+  --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-noche);
+    color: var(--color-hueso);
+  }
+  /* En el creador, la vista previa y la barra inferior están fijas: lo enfocado no debe quedar debajo. */
+  html:has(#panel) {
+    scroll-padding: calc(34dvh + 7.5rem) 0 6rem;
+    @media (width >= 64rem) {
+      scroll-padding-top: 5rem;
+    }
+  }
+  body {
+    min-height: 100dvh;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-gotica);
+    font-weight: 600;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 3px;
+  }
+  /* El control real está oculto dentro de la ficha: el foco se marca en la ficha. */
+  label:has(> input.sr-only:focus-visible) {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 3px;
+  }
+  button,
+  label:has(> input) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6rem 1.5rem;
+  border-radius: 4px;
+  background: var(--color-neon);
+  color: #1c0415;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.15s;
+  &:hover {
+    background: #ff74d8;
+  }
+  &:disabled {
+    background: var(--color-nervio);
+    color: var(--color-ceniza);
+  }
+}
+
+@utility boton-suave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid var(--color-nervio);
+  border-radius: 4px;
+  font-weight: 600;
+  &:hover {
+    border-color: var(--color-ceniza);
+  }
+}
+
+/* Interior de los arcos: resplandor de vitral que sube desde el suelo. */
+@utility nicho {
+  clip-path: url(#ojiva);
+  background:
+    radial-gradient(70% 38% at 50% 88%, rgb(255 63 200 / 0.3), transparent 75%),
+    radial-gradient(60% 45% at 50% 30%, rgb(110 70 200 / 0.38), transparent 80%),
+    var(--color-cripta);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

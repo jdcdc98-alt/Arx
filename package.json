@@ -1,0 +1,23 @@
+{
+  "name": "arx",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.18"},
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "npm run dev -w @arx/web",
+    "build": "npm run build -w @arx/web",
+    "start": "npm run start -w @arx/web",
+    "studio": "npm run studio -w @arx/historias",
+    "fichas": "node packages/historias/scripts/fichas.mjs",
+    "db:generar": "npm run generar -w @arx/db",
+    "revisar": "npm run revisar --workspaces --if-present",
+    "test": "vitest run",
+    "test:flujo": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

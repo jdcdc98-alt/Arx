@@ -1,0 +1,33 @@
+{
+  "name": "@arx/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "revisar": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@arx/db": "*",
+    "@arx/historias": "*",
+    "@arx/personaje": "*",
+    "@arx/servicios": "*",
+    "@electric-sql/pglite": "0.6.4",
+    "@fontsource-variable/grenze-gotisch": "5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "5.3.1",
+    "@remotion/player": "4.0.551",
+    "drizzle-orm": "0.45.4",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^22",
+    "@types/react": "19.3.4",
+    "tailwindcss": "4.3.5"
+  }
+}

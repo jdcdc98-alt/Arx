@@ -1,0 +1,21 @@
+{
+  "name": "@arx/db",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./*": "./src/*.ts",
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "revisar": "tsc --noEmit",
+    "generar": "drizzle-kit generate --dialect=postgresql --schema=./src/esquema.ts --out=./migraciones"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.11",
+    "@types/node": "^22"
+  }
+}
