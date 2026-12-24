@@ -2,8 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import {useRouter} from 'next/navigation';
-import {useId, useRef, useState} from 'react';
-import {CATALOGO, COLORES, ESTILOS, type Diseno, type Opcion, type Ranura} from '@arx/personaje';
+import {useId, useMemo, useRef, useState} from 'react';
+import {alAzar, CATALOGO, COLORES, ESTILOS, MOVIMIENTOS, MUESTRAS, type Diseno, type Movimiento, type Opcion, type Ranura} from '@arx/personaje';
 import {Arco} from '@/componentes/Arco';
 
 const Vista = dynamic(() => import('./Vista'), {
@@ -11,6 +11,8 @@ const Vista = dynamic(() => import('./Vista'), {
   loading: () => <p className="grid h-full place-items-center text-ceniza">Despertando a tu personaje…</p>,
 });
 
+// Cuánto se acerca la vista. Al acercarse, el centro sube hacia la cara.
+const ACERCAMIENTOS = [1.2, 1, 0.75, 0.55];
 const CUERPO = {y: 1.85, alto: 4.7};
 const CABEZA = {y: 2.75, alto: 2.5};
 const SECCIONES = [
@@ -32,17 +34,35 @@ export function Creador({inicial}: {inicial: Diseno}) {
   const [giro, setGiro] = useState(-0.3);
   const [error, setError] = useState<{campo: string | null; mensaje: string} | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [movimiento, setMovimiento] = useState<Movimiento>('quieto');
+  const [zoom, setZoom] = useState(1);
+  const [anteriores, setAnteriores] = useState<Diseno[]>([]);
+  const ultimo = useRef({campos: '', cuando: 0});
   const arrastre = useRef<{x: number; giro: number} | null>(null);
   const nombreRef = useRef<HTMLInputElement>(null);
 
   const cambiar = (c: Partial<Diseno>) => {
+    // Arrastrar en el selector de color o escribir el nombre cuenta como un solo cambio.
+    const campos = Object.keys(c).join();
+    const ahora = Date.now();
+    const seguido = campos === ultimo.current.campos && ahora - ultimo.current.cuando < 700;
+    ultimo.current = {campos, cuando: ahora};
+    if (!seguido) setAnteriores((h) => [...h.slice(-29), d]);
     setD((a) => ({...a, ...c}));
     if ('nombre' in c) setError(null);
   };
+  const deshacer = () => {
+    const previo = anteriores.at(-1);
+    if (!previo) return;
+    ultimo.current = {campos: '', cuando: 0};
+    setAnteriores((h) => h.slice(0, -1));
+    setD(previo);
+  };
+  const deFrente = () => Math.cos(giro) < 0.3 && setGiro(-0.3);
   const elegir = (ranura: Ranura, id: string) => {
     cambiar({[ranura]: id} as Partial<Diseno>);
     if (ranura === 'espalda') setGiro(id === 'ninguno' ? -0.3 : Math.PI - 0.6);
-    else if (Math.cos(giro) < 0.3) setGiro(-0.3);
+    else deFrente();
   };
 
   const abrir = (s: Seccion) => {
@@ -69,6 +89,12 @@ export function Creador({inicial}: {inicial: Diseno}) {
     setGuardando(false);
   };
 
+  const {y, alto} = SECCIONES.find((s) => s.id === seccion)!.encuadre;
+  const encuadre = useMemo(() => {
+    const k = ACERCAMIENTOS[zoom];
+    return {y: k < 1 ? y + (2.6 - y) * (1 - k) * 1.7 : y, alto: alto * k};
+  }, [y, alto, zoom]);
+
   const fichas = (ranura: Ranura, titulo: string) => <Fichas titulo={titulo} ranura={ranura} estilo={d.estilo} valor={d[ranura]} alElegir={(id) => elegir(ranura, id)} />;
   const color = (campo: CampoColor, titulo: string) => <Colores titulo={titulo} campo={campo} valor={d[campo]} alElegir={(v) => cambiar({[campo]: v})} />;
 
@@ -77,7 +103,7 @@ export function Creador({inicial}: {inicial: Diseno}) {
       <h1 className="sr-only">Crea tu personaje</h1>
       <section aria-label="Tu personaje" className="sticky top-0 z-10 bg-noche pb-3 pt-1 lg:h-dvh lg:pb-8 lg:pt-4">
         <div
-          className="mx-auto h-[34dvh] touch-pan-y select-none lg:h-[calc(100dvh-13.5rem)]"
+          className="mx-auto h-[34dvh] touch-pan-y select-none lg:h-[calc(100dvh-16rem)]"
           style={{aspectRatio: '3 / 4', maxWidth: '100%', cursor: 'grab'}}
           onPointerDown={(e) => {
             arrastre.current = {x: e.clientX, giro};
@@ -88,18 +114,34 @@ export function Creador({inicial}: {inicial: Diseno}) {
           onPointerCancel={() => (arrastre.current = null)}
         >
           <Arco className="size-full">
-            <Vista diseno={d} giro={giro} encuadre={SECCIONES.find((s) => s.id === seccion)!.encuadre} quieto={guardando} />
+            <Vista diseno={d} giro={giro} encuadre={encuadre} movimiento={movimiento} quieto={guardando} />
           </Arco>
         </div>
-        <div className="mt-2 flex items-center justify-center gap-2 text-sm text-ceniza">
-          <button type="button" className="size-10 text-xl hover:text-hueso" aria-label="Girar a la izquierda" onClick={() => setGiro(giro - 0.6)}>‹</button>
-          Arrastra para girar
-          <button type="button" className="size-10 text-xl hover:text-hueso" aria-label="Girar a la derecha" onClick={() => setGiro(giro + 0.6)}>›</button>
+        <div className="mx-auto mt-2 flex max-w-md items-center justify-center gap-1 px-3">
+          <Control nombre="Girar a la izquierda" alPulsar={() => setGiro(giro - 0.6)} trazo="m15 5-7 7 7 7" />
+          <Control nombre="Girar a la derecha" alPulsar={() => setGiro(giro + 0.6)} trazo="m9 5 7 7-7 7" />
+          <Control nombre="Alejar" alPulsar={() => setZoom(zoom - 1)} inactivo={zoom === 0} trazo="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.5 15.5 20 20M7.5 10.5h6" />
+          <Control nombre="Acercar" alPulsar={() => setZoom(zoom + 1)} inactivo={zoom === ACERCAMIENTOS.length - 1} trazo="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13ZM15.5 15.5 20 20M7.5 10.5h6M10.5 7.5v6" />
+          <Control nombre="Deshacer" alPulsar={deshacer} inactivo={anteriores.length === 0} trazo="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10H9" />
+          <button
+            type="button"
+            className="ml-2 h-11 rounded border border-nervio px-4 text-sm font-semibold hover:border-neon"
+            onClick={() => {
+              cambiar(alAzar(d));
+              deFrente();
+            }}
+          >
+            Al azar
+          </button>
+        </div>
+        {/* En pantallas chicas los movimientos van dentro de "Base", para no tapar las opciones. */}
+        <div className="mt-1 hidden justify-center lg:flex">
+          <Movimientos grupo="movimiento-vista" valor={movimiento} alElegir={setMovimiento} />
         </div>
       </section>
 
       <section aria-label="Opciones" className="px-5 pb-32 lg:px-0 lg:pt-4">
-        <div role="tablist" aria-label="Partes del personaje" className="sticky top-[calc(34dvh+3.9rem)] z-10 -mx-5 flex overflow-x-auto border-b border-nervio bg-noche px-5 [scrollbar-width:none] lg:top-0 lg:mx-0 lg:px-0">
+        <div role="tablist" aria-label="Partes del personaje" className="sticky top-[calc(34dvh+4.2rem)] z-10 -mx-5 flex overflow-x-auto border-b border-nervio bg-noche px-5 [scrollbar-width:none] lg:top-0 lg:mx-0 lg:px-0">
           {SECCIONES.map((s, i) => (
             <button
               key={s.id}
@@ -151,7 +193,31 @@ export function Creador({inicial}: {inicial: Diseno}) {
                   ))}
                 </div>
               </Grupo>
+              <div className="lg:hidden">
+                <Grupo titulo="Míralo moverse">
+                  <Movimientos grupo="movimiento-panel" valor={movimiento} alElegir={setMovimiento} />
+                </Grupo>
+              </div>
               {color('colorPiel', d.estilo === 'robot' ? 'Metal' : 'Piel')}
+              <Grupo titulo="Empieza desde uno ya hecho">
+                <div className="grid grid-cols-4 gap-3 xl:grid-cols-8">
+                  {MUESTRAS.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      className="rounded border border-nervio bg-cripta pb-2 text-sm hover:border-neon"
+                      onClick={() => {
+                        cambiar({...m.diseno, nombre: d.nombre});
+                        deFrente();
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/galeria/${m.id}.webp`} alt="" width={600} height={800} loading="lazy" className="aspect-3/4 w-full object-contain" />
+                      {m.nombre}
+                    </button>
+                  ))}
+                </div>
+              </Grupo>
               <Foto alLeer={cambiar} />
             </>
           ) : null}
@@ -171,6 +237,29 @@ export function Creador({inicial}: {inicial: Diseno}) {
         </div>
       </div>
     </main>
+  );
+}
+
+function Control({nombre, trazo, inactivo, alPulsar}: {nombre: string; trazo: string; inactivo?: boolean; alPulsar: () => void}) {
+  return (
+    <button type="button" aria-label={nombre} title={nombre} disabled={inactivo} onClick={alPulsar} className="grid size-11 place-items-center rounded text-ceniza hover:bg-piedra hover:text-hueso disabled:opacity-35 disabled:hover:bg-transparent">
+      <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]">
+        <path d={trazo} />
+      </svg>
+    </button>
+  );
+}
+
+function Movimientos({grupo, valor, alElegir}: {grupo: string; valor: Movimiento; alElegir: (m: Movimiento) => void}) {
+  return (
+    <div role="radiogroup" aria-label="Movimiento de prueba. En el video, la historia decide cómo se mueve." className="flex flex-wrap gap-x-1 gap-y-2">
+      {MOVIMIENTOS.map((m) => (
+        <label key={m.id} className={`relative rounded px-3 py-2 text-sm font-medium ${valor === m.id ? 'bg-piedra text-hueso' : 'text-ceniza hover:text-hueso'}`}>
+          <input type="radio" className="sr-only" name={grupo} checked={valor === m.id} onChange={() => alElegir(m.id)} />
+          {m.nombre}
+        </label>
+      ))}
+    </div>
   );
 }
 

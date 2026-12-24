@@ -2,9 +2,18 @@ import React, {useMemo} from 'react';
 import {useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
 import {AbsoluteFill, Freeze, useCurrentFrame, useVideoConfig} from 'remotion';
-import {aPersonaje, DISENO_INICIAL, FICHAS, type Diseno, type Ranura} from '@arx/personaje';
+import {aPersonaje, buscarMuestra, DISENO_INICIAL, FICHAS, type Diseno, type Movimiento, type Ranura} from '@arx/personaje';
 import {Entorno} from './tresd2/base';
-import {PersonajePro} from './tresd2/PersonajePro';
+import {PersonajePro, type PropsPersonajePro} from './tresd2/PersonajePro';
+
+const ACCIONES: Record<Movimiento, Partial<PropsPersonajePro>> = {
+  quieto: {},
+  saluda: {saludando: true},
+  camina: {caminando: true},
+  corre: {corriendo: true},
+  habla: {hablando: true},
+  asusta: {asustado: true},
+};
 
 type Encuadre = {y: number; alto: number; giro: number}; // centro y altura visible, en unidades de la escena
 
@@ -16,7 +25,7 @@ const Camara: React.FC<{y: number; d: number}> = ({y, d}) => {
 };
 
 // El personaje solo, con fondo transparente. Es el mismo componente que sale en el video.
-export const Escaparate: React.FC<{diseno: Diseno; giro?: number; encuadre?: Partial<Encuadre>; saludando?: boolean}> = ({diseno, giro = 0, encuadre, saludando}) => {
+export const Escaparate: React.FC<{diseno: Diseno; giro?: number; encuadre?: Partial<Encuadre>; movimiento?: Movimiento}> = ({diseno, giro = 0, encuadre, movimiento = 'quieto'}) => {
   const {width, height} = useVideoConfig();
   const {y, alto} = {y: 1.85, alto: 4.7, ...encuadre};
   const personaje = useMemo(() => aPersonaje(diseno), [diseno]);
@@ -37,7 +46,7 @@ export const Escaparate: React.FC<{diseno: Diseno; giro?: number; encuadre?: Par
         <directionalLight position={[-3, 6, 7]} intensity={2.1} color="#fff1e6" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-bias={-0.001} shadow-normalBias={0.02} />
         <directionalLight position={[5, 4, -5]} intensity={2.6} color="#ff2bd6" />
         <directionalLight position={[-5, 3, -5]} intensity={1.8} color="#7b5cff" />
-        <PersonajePro personaje={personaje} x={0} giro={giro} saludando={saludando} />
+        <PersonajePro personaje={personaje} x={0} giro={giro} {...ACCIONES[movimiento]} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <circleGeometry args={[2.4, 40]} />
           <shadowMaterial opacity={0.45} />
@@ -57,6 +66,17 @@ const ENCUADRES: Record<Ranura, Encuadre> = {
   cara: {y: 2.68, alto: 1.3, giro: -0.25},
   cuello: {y: 2.0, alto: 1.5, giro: -0.25},
   espalda: {y: 1.85, alto: 3.5, giro: Math.PI - 0.5},
+};
+
+// Los personajes de muestra, uno por fotograma.
+export const Galeria: React.FC<{ids: string[]}> = ({ids}) => {
+  const m = buscarMuestra(ids[Math.min(useCurrentFrame(), ids.length - 1)])!;
+  // "Quieto" en este cuadro no parpadea; con otros movimientos se ve el gesto a la mitad.
+  return (
+    <Freeze frame={m.movimiento === 'camina' ? 19 : 12}>
+      <Escaparate diseno={m.diseno} giro={m.giro} movimiento={m.movimiento} encuadre={{y: 1.95, alto: 4.5}} />
+    </Freeze>
+  );
 };
 
 // Miniaturas del creador: cada fotograma es una opción del catálogo.

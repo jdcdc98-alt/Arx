@@ -4,9 +4,10 @@ import {Historia} from './Historia';
 import {Miniatura} from './Miniatura';
 import {Historia3D} from './tresd/Historia3D';
 import {Miniatura3D} from './tresd/Miniatura3D';
-import {DISENO_INICIAL, FICHAS} from '@arx/personaje';
+import {aPersonaje, buscarMuestra, DISENO_INICIAL, FICHAS, MUESTRAS} from '@arx/personaje';
 import {Adelanto, DURACION_ADELANTO} from './Adelanto';
-import {Escaparate, Fichas} from './Escaparate';
+import {Escaparate, Fichas, Galeria} from './Escaparate';
+import {DURACION_PORTADA, Portada} from './Portada';
 import {HistoriaCompleta} from './tresd2/HistoriaCompleta';
 import {MiniaturaCompleta} from './tresd2/MiniaturaCompleta';
 import {esquemaCompleto, propsCompletasPorDefecto} from './tresd2/esquemaCompleto';
@@ -14,6 +15,8 @@ import {DURACION_P1, duracionP2} from './tresd2/tiempos';
 import {esquemaHistoria, propsPorDefecto} from './esquema';
 import {DURACION_TOTAL, FPS} from './utilidades';
 import './fuentes';
+
+const velira = buscarMuestra('velira')!;
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -87,6 +90,19 @@ export const RemotionRoot: React.FC = () => (
     />
     {/* Piezas de la página: el personaje solo y las miniaturas del creador */}
     <Composition id="Escaparate" component={Escaparate} durationInFrames={300} fps={FPS} width={900} height={1200} defaultProps={{diseno: DISENO_INICIAL}} />
+    <Composition
+      id="AdelantoEjemplo"
+      component={Adelanto}
+      durationInFrames={DURACION_ADELANTO}
+      fps={FPS}
+      width={1080}
+      height={1920}
+      schema={esquemaCompleto}
+      defaultProps={{...propsCompletasPorDefecto, protagonista: aPersonaje({...velira.diseno, nombre: velira.nombre})}}
+    />
+    <Composition id="PortadaAncha" component={Portada} durationInFrames={DURACION_PORTADA} fps={FPS} width={1600} height={900} />
+    <Composition id="PortadaAlta" component={Portada} durationInFrames={DURACION_PORTADA} fps={FPS} width={900} height={1125} />
+    <Composition id="Galeria" component={Galeria} durationInFrames={MUESTRAS.length} fps={FPS} width={600} height={800} defaultProps={{ids: MUESTRAS.map((m) => m.id)}} />
     <Composition id="Fichas" component={Fichas} durationInFrames={FICHAS.length} fps={FPS} width={240} height={240} />
   </>
 );

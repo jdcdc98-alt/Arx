@@ -5,9 +5,12 @@ import type {Personaje} from '../esquema';
 import {ASPECTO_CLASICO} from '@arx/personaje';
 import {AccesorioCabeza, AccesorioCara, AccesorioCuello, AccesorioEspalda} from '../personaje/Accesorios';
 import {Cabello} from '../personaje/Cabello';
-import {Bloque, caja, cono, Forma, Material, MEDIDAS} from '../personaje/piezas';
+import {AntebrazoAnime, CabezaAnime, HombroAnime, PiernaAnime, TorsoAnime, ZapatoAnime} from '../personaje/Anime';
+import type {DatosCara} from '../personaje/caraDibujada';
+import {caja, Material, MEDIDAS} from '../personaje/piezas';
 import {DetallesPrenda, Falda, mangaLarga, PiernaVestida} from '../personaje/Prendas';
-import {Rostro} from '../personaje/Rostro';
+import {AntebrazoRobot, CabezaRobot, HombroRobot, PieRobot, PiernaRobot, TorsoRobot} from '../personaje/Robot';
+import {RostroBloques} from '../personaje/Rostro';
 import {tono, usePlanoRedondo, useTexturaImagen} from '../tresd/utiles3d';
 import {Malla} from './base';
 
@@ -122,25 +125,48 @@ export const PersonajePro: React.FC<PropsPersonajePro> = ({
     );
   }
 
+  const larga = mangaLarga(aspecto.prenda);
+  const luz = aspecto.colorDetalle;
+  const metal = personaje.colorPiel;
+  const datosCara: DatosCara = {
+    ojos: aspecto.ojos,
+    cara: aspecto.cara,
+    colorOjos: aspecto.colorOjos,
+    colorPelo: personaje.colorPelo,
+    colorDetalle: aspecto.colorDetalle,
+    cerrados: parpadeo < 1,
+    boca: temblando || asustado ? (hablando || asustado ? 2 : 'miedo') : hablando ? (Math.min(3, Math.round(habla * 3)) as 0 | 1 | 2 | 3) : 0,
+    asustado,
+  };
+
   // Funciones y no componentes: así React no los vuelve a montar en cada fotograma.
   const brazo = (lado: -1 | 1, giroHombro: number, codo: number) => (
-    <group position={[lado * m.hombro, 2.1 + hombros, 0]} rotation={[giroHombro, 0, lado * -0.07]}>
-      {estilo === 'robot' ? <Forma estilo={estilo} color="#2a2633" g={cono(0.17, 0.17, 0.34, 20)} p={[0, 0.02, 0]} r={[0, 0, Math.PI / 2]} contorno={0.03} /> : null}
-      <Malla geometria={caja(...m.manga)} posicion={[0, -0.22, 0]} contorno={0.04}>
-        <Material estilo={estilo} papel="algodon" color={camisaOscura} />
-      </Malla>
-      <group position={[0, -0.46, 0]} rotation={[codo, 0, 0]}>
-        <Malla geometria={caja(...m.antebrazo)} posicion={[0, -0.26, 0]} escala={mangaLarga(aspecto.prenda) ? [1.1, 1, 1.1] : undefined} contorno={0.04}>
-          {mangaLarga(aspecto.prenda) ? (
-            <Material estilo={estilo} papel="algodon" color={camisaOscura} />
-          ) : (
-            <Material estilo={estilo} papel="piel" color={personaje.colorPiel} />
-          )}
+    <group position={[lado * m.hombro, (estilo === 'anime' ? 2.02 : 2.1) + hombros, 0]} rotation={[giroHombro, 0, lado * (clasico ? -0.07 : 0.07)]}>
+      {estilo === 'anime' ? (
+        <HombroAnime color={camisaOscura} piel={personaje.colorPiel} larga={larga} />
+      ) : estilo === 'robot' ? (
+        <HombroRobot color={personaje.colorCamisa} luz={luz} lado={lado} />
+      ) : (
+        <Malla geometria={caja(...m.manga)} posicion={[0, -0.22, 0]} contorno={0.04}>
+          <Material estilo={estilo} papel="algodon" color={camisaOscura} />
         </Malla>
-        <mesh position={[0, -0.58, 0]} castShadow>
-          <sphereGeometry args={[m.mano, 20, 20]} />
-          <Material estilo={estilo} papel="piel" color={personaje.colorPiel} />
-        </mesh>
+      )}
+      <group position={[0, -0.46, 0]} rotation={[codo, 0, 0]}>
+        {estilo === 'anime' ? (
+          <AntebrazoAnime color={camisaOscura} piel={personaje.colorPiel} larga={larga} lado={lado} cierra={linterna && lado === 1} />
+        ) : estilo === 'robot' ? (
+          <AntebrazoRobot color={larga ? personaje.colorCamisa : metal} metal={metal} luz={luz} lado={lado} cierra={linterna && lado === 1} />
+        ) : (
+          <>
+            <Malla geometria={caja(...m.antebrazo)} posicion={[0, -0.26, 0]} escala={larga ? [1.1, 1, 1.1] : undefined} contorno={0.04}>
+              {larga ? <Material estilo={estilo} papel="algodon" color={camisaOscura} /> : <Material estilo={estilo} papel="piel" color={personaje.colorPiel} />}
+            </Malla>
+            <mesh position={[0, -0.58, 0]} castShadow>
+              <sphereGeometry args={[m.mano, 20, 20]} />
+              <Material estilo={estilo} papel="piel" color={personaje.colorPiel} />
+            </mesh>
+          </>
+        )}
         {linterna && lado === 1 ? (
           <group position={[0, -0.72, 0.05]}>
             <mesh castShadow>
@@ -159,15 +185,33 @@ export const PersonajePro: React.FC<PropsPersonajePro> = ({
 
   const pierna = (lado: -1 | 1, giroCadera: number) => (
     <group position={[lado * m.cadera, 1.2, 0]} rotation={[giroCadera, 0, 0]}>
-      <PiernaVestida estilo={estilo} pantalon={aspecto.pantalon} color={lado < 0 || !clasico ? personaje.colorPantalon : tono(personaje.colorPantalon, -0.03)} piel={personaje.colorPiel} lado={lado} />
-      <group rotation={[-giroCadera * 0.6, 0, 0]} position={[0, -1.12, 0]} scale={estilo === 'anime' ? [0.78, 0.95, 0.85] : 1}>
-        <Malla geometria={caja(0.44, 0.2, 0.6, estilo === 'robot' ? 0.04 : 0.09)} posicion={[0, 0, 0.07]} contorno={0.04}>
-          <meshPhysicalMaterial color="#1a1324" roughness={0.45} clearcoat={0.6} clearcoatRoughness={0.3} />
-        </Malla>
-        <mesh geometry={caja(0.46, 0.06, 0.62, 0.03)} position={[0, -0.11, 0.07]}>
-          <meshStandardMaterial color="#efeaf5" roughness={0.6} />
-        </mesh>
-      </group>
+      {estilo === 'anime' ? (
+        <>
+          <PiernaAnime pantalon={aspecto.pantalon} color={personaje.colorPantalon} piel={personaje.colorPiel} lado={lado} />
+          <group rotation={[-giroCadera * 0.6, 0, 0]} position={[0, -1.1, 0]}>
+            <ZapatoAnime detalle={luz} />
+          </group>
+        </>
+      ) : estilo === 'robot' ? (
+        <>
+          <PiernaRobot pantalon={aspecto.pantalon} color={personaje.colorPantalon} metal={metal} luz={luz} lado={lado} />
+          <group rotation={[-giroCadera * 0.6, 0, 0]} position={[0, -1.08, 0]}>
+            <PieRobot metal={metal} />
+          </group>
+        </>
+      ) : (
+        <>
+          <PiernaVestida estilo={estilo} pantalon={aspecto.pantalon} color={lado < 0 ? personaje.colorPantalon : tono(personaje.colorPantalon, -0.03)} piel={personaje.colorPiel} lado={lado} />
+          <group rotation={[-giroCadera * 0.6, 0, 0]} position={[0, -1.12, 0]}>
+            <Malla geometria={caja(0.44, 0.2, 0.6, 0.09)} posicion={[0, 0, 0.07]} contorno={0.04}>
+              <meshPhysicalMaterial color="#1a1324" roughness={0.45} clearcoat={0.6} clearcoatRoughness={0.3} />
+            </Malla>
+            <mesh geometry={caja(0.46, 0.06, 0.62, 0.03)} position={[0, -0.11, 0.07]}>
+              <meshStandardMaterial color="#efeaf5" roughness={0.6} />
+            </mesh>
+          </group>
+        </>
+      )}
     </group>
   );
 
@@ -182,6 +226,7 @@ export const PersonajePro: React.FC<PropsPersonajePro> = ({
         {pierna(1, -paso)}
         {aspecto.pantalon === 'falda' ? <Falda estilo={estilo} color={personaje.colorPantalon} /> : null}
         {/* Cuerpo: respira (se ensancha un poquito) */}
+        {estilo === 'bloques' ? (
         <Malla
           geometria={caja(...m.torso)}
           posicion={[0, 1.7 + hombros, 0]}
@@ -190,14 +235,27 @@ export const PersonajePro: React.FC<PropsPersonajePro> = ({
         >
           <Material estilo={estilo} papel="algodon" color={personaje.colorCamisa} />
         </Malla>
+        ) : (
+          <group position={[0, 1.7 + hombros, 0]} scale={[1 + respira * 0.008, 1 + respira * 0.012, 1 + respira * 0.014]}>
+            {estilo === 'anime' ? (
+              <TorsoAnime color={personaje.colorCamisa} piel={personaje.colorPiel} />
+            ) : (
+              <TorsoRobot color={personaje.colorCamisa} metal={metal} luz={luz} libre={aspecto.prenda === 'camiseta'} frame={frame} />
+            )}
+          </group>
+        )}
         <group position={[0, 1.7 + hombros, 0]}>
           <DetallesPrenda estilo={estilo} prenda={aspecto.prenda} color={personaje.colorCamisa} detalle={aspecto.colorDetalle} />
           <AccesorioCuello estilo={estilo} tipo={aspecto.cuello} detalle={aspecto.colorDetalle} />
           <AccesorioEspalda estilo={estilo} tipo={aspecto.espalda} detalle={aspecto.colorDetalle} frame={frame} movi={movi} />
         </group>
+        {clasico ? (
         <mesh geometry={caja(0.6, 0.12, 0.42, 0.05)} position={[0, 2.2 + hombros, 0]} scale={[anchoCuerpo, 1, fondoCuerpo]}>
           <meshPhysicalMaterial color={tono(personaje.colorCamisa, 0.12)} roughness={0.8} sheen={0.5} />
         </mesh>
+        ) : null}
+        {estilo === 'robot' ? null : (
+          <>
         <mesh geometry={caja(0.95, 0.12, 0.6, 0.05)} position={[0, 1.24, 0]} scale={[anchoCuerpo, 1, fondoCuerpo]}>
           <meshPhysicalMaterial color="#1c1428" roughness={0.35} clearcoat={0.5} />
         </mesh>
@@ -205,16 +263,21 @@ export const PersonajePro: React.FC<PropsPersonajePro> = ({
           <boxGeometry args={[0.16, 0.1, 0.02]} />
           <meshStandardMaterial color="#c9a24a" metalness={0.9} roughness={0.25} />
         </mesh>
+          </>
+        )}
         {brazo(-1, brazoIzq, codoIzq)}
         {brazo(1, brazoDer, codoDer)}
         {/* Cabeza */}
         <group position={[0, 2.72 + hombros * 1.4, 0]} rotation={[cabezaX, cabezaY, temblando ? temblor * 0.6 : balanceo * -0.5]}>
-          <Malla geometria={caja(...m.cabeza)} contorno={0.03}>
-            <Material estilo={estilo} papel="piel" color={personaje.colorPiel} />
-          </Malla>
-          {estilo === 'robot'
-            ? [-1, 1].map((l) => <Bloque key={l} estilo={estilo} color="#4a4458" t={[0.1, 0.26, 0.26]} p={[l * 0.54, 0, 0]} />)
-            : null}
+          {estilo === 'anime' ? (
+            <CabezaAnime piel={personaje.colorPiel} d={datosCara} conCara={!cara} />
+          ) : estilo === 'robot' ? (
+            <CabezaRobot metal={metal} luz={luz} d={datosCara} conCara={!cara} antena={aspecto.cabeza === 'ninguno'} />
+          ) : (
+            <Malla geometria={caja(...m.cabeza)} contorno={0.03}>
+              <Material estilo={estilo} papel="piel" color={personaje.colorPiel} />
+            </Malla>
+          )}
           {cara ? (
             texturaImg ? (
               <mesh geometry={placaCara} position={[0, 0, 0.452]} scale={hablando ? 1 + habla * 0.03 : 1}>
@@ -223,15 +286,16 @@ export const PersonajePro: React.FC<PropsPersonajePro> = ({
             ) : null
           ) : (
             <>
-              <Cabello estilo={estilo} pelo={aspecto.pelo} color={personaje.colorPelo} tapado={tapado} />
-              <Rostro
-                estilo={estilo}
-                ojos={aspecto.ojos}
-                colorOjos={aspecto.colorOjos}
-                colorPelo={personaje.colorPelo}
-                colorPiel={personaje.colorPiel}
-                g={{parpadeo, habla, bocaAbierta, hablando, miedo: temblando || asustado, asustado}}
-              />
+              <Cabello estilo={estilo} pelo={aspecto.pelo} color={personaje.colorPelo} detalle={aspecto.colorDetalle} tapado={tapado} />
+              {clasico ? (
+                <RostroBloques
+                  ojos={aspecto.ojos}
+                  colorOjos={aspecto.colorOjos}
+                  colorPelo={personaje.colorPelo}
+                  colorPiel={personaje.colorPiel}
+                  g={{parpadeo, habla, bocaAbierta, hablando, miedo: temblando || asustado, asustado}}
+                />
+              ) : null}
             </>
           )}
           <AccesorioCabeza estilo={estilo} tipo={aspecto.cabeza} detalle={aspecto.colorDetalle} frame={frame} />

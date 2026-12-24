@@ -14,7 +14,7 @@ export const lectorDeFoto: LectorDeFoto = new LectorSimulado();
 const renderizador: Renderizador = new RenderLocal(RAIZ);
 
 // Súbelo cuando cambie la escena del adelanto, para no reutilizar videos viejos.
-const VERSION_ADELANTO = 1;
+const VERSION_ADELANTO = 2;
 
 // "globalThis" sobrevive a las recargas de Next en desarrollo.
 const global = globalThis as typeof globalThis & {arx?: {db?: Promise<BaseDatos>; cola?: Promise<void>}};

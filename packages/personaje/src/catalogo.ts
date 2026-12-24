@@ -19,6 +19,9 @@ export const CATALOGO = {
     {id: 'mohicano', nombre: 'Mohicano'},
     {id: 'rizos', nombre: 'Rizos'},
     {id: 'rapado', nombre: 'Rapado'},
+    {id: 'bob', nombre: 'Corte recto'},
+    {id: 'ondas', nombre: 'Ondas largas'},
+    {id: 'trenzas', nombre: 'Trenzas'},
   ],
   ojos: [
     {id: 'clasicos', nombre: 'Clásicos'},
@@ -26,12 +29,15 @@ export const CATALOGO = {
     {id: 'felinos', nombre: 'Felinos'},
     {id: 'cansados', nombre: 'Cansados'},
     {id: 'brillo', nombre: 'Con brillo'},
+    {id: 'estrella', nombre: 'Estrella'},
+    {id: 'vacios', nombre: 'Vacíos'},
   ],
   prenda: [
     {id: 'camiseta', nombre: 'Camiseta'},
     {id: 'sudadera', nombre: 'Sudadera'},
     {id: 'chamarra', nombre: 'Chamarra'},
     {id: 'abrigo', nombre: 'Abrigo largo'},
+    {id: 'traje', nombre: 'Traje'},
     {id: 'exilio', nombre: 'Abrigo del exilio', paquete: 'angel-caido'},
   ],
   pantalon: [
@@ -39,6 +45,7 @@ export const CATALOGO = {
     {id: 'corto', nombre: 'Corto'},
     {id: 'falda', nombre: 'Falda'},
     {id: 'cargo', nombre: 'Cargo'},
+    {id: 'rasgado', nombre: 'Rasgado'},
   ],
   cabeza: [
     {id: 'ninguno', nombre: 'Nada'},
@@ -46,23 +53,29 @@ export const CATALOGO = {
     {id: 'audifonos', nombre: 'Audífonos'},
     {id: 'mono', nombre: 'Moño'},
     {id: 'cuernos', nombre: 'Cuernos'},
+    {id: 'corona', nombre: 'Corona'},
     {id: 'aureola', nombre: 'Aureola quebrada', paquete: 'angel-caido'},
   ],
   cara: [
     {id: 'ninguno', nombre: 'Nada'},
     {id: 'lentes', nombre: 'Lentes'},
     {id: 'cubrebocas', nombre: 'Cubrebocas'},
+    {id: 'pecas', nombre: 'Pecas'},
+    {id: 'vendita', nombre: 'Vendita'},
     {id: 'lagrimas', nombre: 'Lágrimas negras', paquete: 'angel-caido'},
   ],
   cuello: [
     {id: 'ninguno', nombre: 'Nada'},
     {id: 'bufanda', nombre: 'Bufanda'},
+    {id: 'corbata', nombre: 'Corbata'},
+    {id: 'gargantilla', nombre: 'Gargantilla'},
     {id: 'cadena', nombre: 'Cadena rota', paquete: 'angel-caido'},
   ],
   espalda: [
     {id: 'ninguno', nombre: 'Nada'},
     {id: 'mochila', nombre: 'Mochila'},
     {id: 'capa', nombre: 'Capa'},
+    {id: 'guitarra', nombre: 'Guitarra ataúd'},
     {id: 'alas', nombre: 'Alas caídas', paquete: 'angel-caido'},
   ],
 } as const satisfies Record<string, readonly Opcion[]>;

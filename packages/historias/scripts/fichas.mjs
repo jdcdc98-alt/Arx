@@ -47,6 +47,16 @@ if (!pedido || pedido === 'portada') {
       await sharp(buffer).webp({quality: 86}).toFile(path.join(destino, 'portada', `${archivo}.webp`));
     }),
   );
+  // Personajes de muestra: en la galería de la portada y como punto de partida en el creador.
+  await mkdir(path.join(destino, 'galeria'), {recursive: true});
+  const galeria = await selectComposition({serveUrl, id: 'Galeria', ...opcionesNavegador});
+  await renderFrames({
+    ...comunes, composition: galeria, inputProps: {}, outputDir: null, concurrency: null, onStart: () => {}, onFrameUpdate: () => {},
+    onFrameBuffer: async (buffer, i) => {
+      const {defaultProps} = galeria;
+      await sharp(buffer).webp({quality: 84}).toFile(path.join(destino, 'galeria', `${defaultProps.ids[i]}.webp`));
+    },
+  });
   // Portada de la historia: la casa, antes de que se abra la puerta.
   const composition = await selectComposition({serveUrl, id: 'HistoriaCompleta3D', ...opcionesNavegador});
   const {buffer} = await renderStill({...comunes, composition, inputProps: {}, frame: 385});

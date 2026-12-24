@@ -21,7 +21,7 @@
   }
   /* En el creador, la vista previa y la barra inferior están fijas: lo enfocado no debe quedar debajo. */
   html:has(#panel) {
-    scroll-padding: calc(34dvh + 7.5rem) 0 6rem;
+    scroll-padding: calc(34dvh + 8rem) 0 6rem;
     @media (width >= 64rem) {
       scroll-padding-top: 5rem;
     }
@@ -101,5 +101,15 @@
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+/* Oscurece el lado del texto y funde la escena con la página. */
+@utility velo-portada {
+  background: linear-gradient(to top, var(--color-noche) 3%, transparent 34%), linear-gradient(to bottom, rgb(10 6 16 / 0.85), transparent 20%);
+  @media (width >= 64rem) {
+    background:
+      linear-gradient(to top, var(--color-noche), transparent 22%),
+      linear-gradient(to right, rgb(10 6 16 / 0.86) 12%, transparent 58%);
   }
 }

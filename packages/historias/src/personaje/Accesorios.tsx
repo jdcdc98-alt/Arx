@@ -3,7 +3,8 @@ import {TorusGeometry} from 'three';
 import type {Aspecto, Estilo} from '@arx/personaje';
 import {tono} from '../tresd/utiles3d';
 import {Halo} from '../tresd2/base';
-import {aro, Bloque, cono, esfera, Forma, Mechon, MEDIDAS} from './piezas';
+import {extruir, Solido, superficieCara, telaCara} from './formas';
+import {aro, Bloque, cono, esfera, Forma, Material, Mechon, MEDIDAS} from './piezas';
 
 const PI = Math.PI;
 const LADOS = [-1, 1] as const;
@@ -64,6 +65,23 @@ export const AccesorioCabeza: React.FC<{estilo: Estilo; tipo: Aspecto['cabeza'];
       </>
     );
   }
+  if (tipo === 'corona') {
+    return (
+      <group position={[0, y + (estilo === 'anime' ? -0.02 : 0.16), -0.03]} rotation={[-0.08, 0, 0.06]} scale={[1, 1, f / a]}>
+        <Forma {...b} g={cono(x * 0.76, x * 0.72, 0.13, estilo === 'robot' ? 8 : 32)} contorno={0.03} />
+        {Array.from({length: 8}, (_, i) => {
+          const g = (i / 8) * PI * 2;
+          const alta = i % 2 === 0;
+          return (
+            <group key={i} position={[Math.sin(g) * x * 0.72, 0.05, Math.cos(g) * x * 0.72]} rotation={[0, g, 0]}>
+              <Forma {...b} g={cono(0.008, 0.085, alta ? 0.3 : 0.19, 4)} p={[0, alta ? 0.15 : 0.1, 0]} r={[0.12, 0, 0]} contorno={0.06} />
+              <Forma estilo={estilo} papel="luz" color={i % 2 ? '#ffffff' : tono(detalle, 0.15)} g={esfera(0.03)} p={[0, alta ? 0.32 : -0.05, alta ? 0.03 : 0.045]} />
+            </group>
+          );
+        })}
+      </group>
+    );
+  }
   if (tipo === 'aureola') {
     // Doce tramos: faltan dos y otro se está desprendiendo.
     const flota = Math.sin(frame / 24) * 0.025;
@@ -99,7 +117,7 @@ export const AccesorioCara: React.FC<{estilo: Estilo; tipo: Aspecto['cara']; det
   const [a, h, f] = MEDIDAS[estilo].cabeza;
   const z = f / 2 + 0.05;
   if (tipo === 'lentes') {
-    const yo = estilo === 'anime' ? -0.05 : 0.03;
+    const yo = estilo === 'anime' ? -0.055 : 0.03;
     return (
       <>
         {LADOS.map((l) => (
@@ -113,32 +131,64 @@ export const AccesorioCara: React.FC<{estilo: Estilo; tipo: Aspecto['cara']; det
       </>
     );
   }
-  if (tipo === 'cubrebocas') {
+  if (tipo === 'cubrebocas' && estilo === 'anime') {
     return (
       <>
-        <Bloque estilo={estilo} papel="algodon" color={NEGRO} t={[a * (estilo === 'anime' ? 0.62 : 0.8), h * 0.34, 0.16]} radio={0.07} p={[0, -h * 0.3, f / 2 - (estilo === 'anime' ? 0.045 : 0)]} r={[estilo === 'anime' ? 0.24 : 0, 0, 0]} />
-        <Bloque estilo={estilo} papel="luz" color={detalle} t={[a * 0.3, 0.025, 0.02]} p={[0, -h * 0.28, f / 2 + (estilo === 'anime' ? 0.055 : 0.085)]} contorno={0} />
+        <Solido g={telaCara()} borde={0.01}>
+          <Material estilo={estilo} papel="algodon" color="#2a2336" doble />
+        </Solido>
+        <Bloque estilo={estilo} papel="luz" color={detalle} t={[0.2, 0.018, 0.012]} radio={0.004} p={[0, -0.3, superficieCara(0, -0.3) + 0.052]} contorno={0} />
         {LADOS.map((l) => (
-          <Bloque key={l} estilo={estilo} color={NEGRO} t={[0.03, 0.04, f * 0.55]} p={[l * (a / 2 - (estilo === 'anime' ? 0.035 : -0.005)), -h * 0.2, f * 0.18]} contorno={0} />
+          <Bloque key={l} estilo={estilo} color="#2a2336" t={[0.02, 0.024, 0.34]} radio={0.006} p={[l * 0.435, -0.16, 0.12]} r={[0.12, l * -0.42, 0]} contorno={0} />
         ))}
       </>
     );
   }
-  if (tipo === 'lagrimas') {
-    // En la pantalla del robot el negro no se ve: ahí brillan.
-    const papel = estilo === 'robot' ? 'luz' : 'cuero';
-    const color = estilo === 'robot' ? detalle : '#08050d';
-    const zl = estilo === 'anime' ? 0.462 : estilo === 'robot' ? z : 0.452;
-    const y0 = estilo === 'anime' ? -0.24 : -0.08;
+  if (tipo === 'cubrebocas') {
+    return (
+      <>
+        <Bloque estilo={estilo} papel="algodon" color={NEGRO} t={[a * 0.8, h * 0.34, 0.16]} radio={0.07} p={[0, -h * 0.3, f / 2]} />
+        <Bloque estilo={estilo} papel="luz" color={detalle} t={[a * 0.3, 0.025, 0.02]} p={[0, -h * 0.28, f / 2 + 0.085]} contorno={0} />
+        {LADOS.map((l) => (
+          <Bloque key={l} estilo={estilo} color={NEGRO} t={[0.03, 0.04, f * 0.55]} p={[l * (a / 2 + 0.005), -h * 0.2, f * 0.18]} contorno={0} />
+        ))}
+      </>
+    );
+  }
+  // En anime y robot estos detalles van dibujados en la cara (caraDibujada.ts).
+  if (tipo === 'lagrimas' && estilo === 'bloques') {
     return (
       <>
         {LADOS.map((l) => (
-          <group key={l} position={[l * 0.2, y0, zl]} rotation={[estilo === 'anime' ? 0.28 : 0, 0, 0]}>
-            <Bloque estilo={estilo} papel={papel} color={color} t={[0.045, l < 0 ? 0.24 : 0.15, 0.025]} radio={0.012} p={[0, l < 0 ? -0.1 : -0.055, 0]} contorno={0} />
-            <Forma estilo={estilo} papel={papel} color={color} g={esfera(0.038)} e={[1, 1.35, 0.4]} p={[0, l < 0 ? -0.23 : -0.14, 0]} />
+          <group key={l} position={[l * 0.2, -0.08, 0.452]}>
+            <Bloque estilo={estilo} color="#08050d" t={[0.045, l < 0 ? 0.24 : 0.15, 0.025]} radio={0.012} p={[0, l < 0 ? -0.1 : -0.055, 0]} contorno={0} />
+            <Forma estilo={estilo} color="#08050d" g={esfera(0.038)} e={[1, 1.35, 0.4]} p={[0, l < 0 ? -0.23 : -0.14, 0]} />
           </group>
         ))}
       </>
+    );
+  }
+  if (tipo === 'pecas' && estilo === 'bloques') {
+    return (
+      <>
+        {LADOS.flatMap((l) =>
+          [[0.2, -0.11], [0.26, -0.135], [0.32, -0.105], [0.23, -0.17]].map(([px, py]) => (
+            <mesh key={`${l}${px}`} position={[l * px, py, 0.447]}>
+              <circleGeometry args={[0.014, 10]} />
+              <meshStandardMaterial color="#8a4a30" />
+            </mesh>
+          )),
+        )}
+      </>
+    );
+  }
+  if (tipo === 'vendita' && estilo !== 'anime') {
+    const robot = estilo === 'robot';
+    return (
+      <group position={robot ? [0.4, -0.31, f / 2] : [0.25, -0.17, 0.452]} rotation={[0, 0, 0.45]}>
+        <Bloque estilo={estilo} papel="algodon" color={detalle} t={[0.24, 0.08, 0.025]} radio={0.012} contorno={0.03} />
+        <Bloque estilo={estilo} color="#f3eef8" t={[0.08, 0.078, 0.03]} radio={0.01} contorno={0} />
+      </group>
     );
   }
   return null;
@@ -154,6 +204,29 @@ export const AccesorioCuello: React.FC<{estilo: Estilo; tipo: Aspecto['cuello'];
         <Forma estilo={estilo} papel="algodon" color={detalle} g={aro(0.3, 0.115)} p={[0, 0.5, 0]} r={[PI / 2, 0, 0]} e={[a / 0.82, (f / 0.56) * 1.02, 1]} contorno={0.02} />
         <Bloque estilo={estilo} papel="algodon" color={tono(detalle, -0.07)} t={[0.2, 0.62, 0.08]} radio={0.035} p={[-0.15, 0.17, f / 2 + 0.07]} r={[0, 0, -0.08]} />
       </>
+    );
+  }
+  if (tipo === 'corbata') {
+    const y0 = estilo === 'anime' ? 0.36 : 0.42;
+    return (
+      <group position={[0, y0, f / 2 + 0.05]}>
+        <Forma estilo={estilo} papel="algodon" color={tono(detalle, -0.08)} g={cono(0.075, 0.05, 0.1, 4)} r={[0, PI / 4, 0]} e={[1, 1, 0.55]} contorno={0.05} />
+        <Forma estilo={estilo} papel="algodon" color={detalle} g={extruir('corbata', [[-0.04, 0], [0.04, 0], [0.085, -0.5], [0, -0.6], [-0.085, -0.5]], 0.02)} p={[0, -0.04, 0]} contorno={0.03} />
+      </group>
+    );
+  }
+  if (tipo === 'gargantilla') {
+    // Alrededor del cuello, con picos y un aro al frente
+    const [r, yo] = estilo === 'anime' ? [0.115, 0.5] : [0.24, 0.53];
+    const sx = estilo === 'anime' ? 1 : a / 0.75;
+    return (
+      <group position={[0, yo, 0]} scale={[sx, 1, 1]}>
+        <Forma estilo={estilo} color={NEGRO} g={cono(r + 0.012, r + 0.022, estilo === 'anime' ? 0.075 : 0.13, 28)} contorno={0.03} />
+        {[-1.2, -0.75, 0.75, 1.2, 2, -2].map((g) => (
+          <Forma key={g} estilo={estilo} color="#c9c5d6" g={cono(0.002, 0.024, 0.075, 8)} p={[Math.sin(g) * (r + 0.045), 0, Math.cos(g) * (r + 0.045)]} r={[PI / 2, 0, -g]} />
+        ))}
+        <Forma estilo={estilo} papel="luz" color={detalle} g={aro(0.05, 0.012)} p={[0, -0.05, r + 0.045]} />
+      </group>
     );
   }
   if (tipo === 'cadena') {
@@ -203,6 +276,26 @@ export const AccesorioEspalda: React.FC<{estilo: Estilo; tipo: Aspecto['espalda'
         ))}
         <Bloque estilo={estilo} papel="algodon" color={tono(detalle, -0.1)} t={[a * 1.06, 0.14, 0.14]} radio={0.05} />
       </group>
+    );
+  }
+  if (tipo === 'guitarra') {
+    const ATAUD: [number, number][] = [[-0.2, -0.55], [0.2, -0.55], [0.34, 0.12], [0.18, 0.4], [-0.18, 0.4], [-0.34, 0.12]];
+    return (
+      <>
+        <group position={[0, -0.02, z - 0.13]} rotation={[0, PI, 0.62]}>
+          <Forma estilo={estilo} color={NEGRO} g={extruir('ataud', ATAUD, 0.1)} contorno={0.035} />
+          <Forma estilo={estilo} color={detalle} g={extruir('ataud', ATAUD, 0.1)} e={[0.84, 0.86, 1.06]} />
+          <Bloque estilo={estilo} color={NEGRO} t={[0.1, 1.05, 0.06]} radio={0.02} p={[0, 0.72, 0.045]} />
+          <Forma estilo={estilo} color={detalle} g={extruir('pala', [[-0.05, 0], [0.05, 0], [0.13, 0.26], [0, 0.18], [-0.13, 0.26]], 0.05)} p={[0, 1.22, 0.04]} contorno={0.04} />
+          {[-0.12, 0.02].map((py) => (
+            <Bloque key={py} estilo={estilo} color="#c9c5d6" t={[0.2, 0.05, 0.03]} radio={0.01} p={[0, py, 0.075]} contorno={0.03} />
+          ))}
+          {[-0.024, -0.008, 0.008, 0.024].map((px) => (
+            <Bloque key={px} estilo={estilo} papel="luz" color="#efe6f3" t={[0.004, 1.55, 0.004]} radio={0.001} p={[px, 0.46, 0.095]} contorno={0} />
+          ))}
+        </group>
+        <Bloque estilo={estilo} color={NEGRO} t={[0.07, a * 1.18, 0.03]} radio={0.01} p={[0, 0.02, f / 2 + 0.02]} r={[0, 0, 0.75]} contorno={0} />
+      </>
     );
   }
   if (tipo === 'alas') {

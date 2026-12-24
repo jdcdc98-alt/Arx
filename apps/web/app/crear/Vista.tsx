@@ -2,13 +2,14 @@
 
 import {Player, type PlayerRef} from '@remotion/player';
 import {useEffect, useMemo, useRef} from 'react';
-import type {Diseno} from '@arx/personaje';
+import type {Diseno, Movimiento} from '@arx/personaje';
 import {Escaparate} from '@arx/historias/Escaparate';
 
 // El personaje en vivo: el mismo componente 3D que sale en el video.
-export default function Vista({diseno, giro, encuadre, quieto}: {diseno: Diseno; giro: number; encuadre: {y: number; alto: number}; quieto: boolean}) {
+type Props = {diseno: Diseno; giro: number; encuadre: {y: number; alto: number}; movimiento: Movimiento; quieto: boolean};
+export default function Vista({diseno, giro, encuadre, movimiento, quieto}: Props) {
   const player = useRef<PlayerRef>(null);
-  const inputProps = useMemo(() => ({diseno, giro, encuadre}), [diseno, giro, encuadre]);
+  const inputProps = useMemo(() => ({diseno, giro, encuadre, movimiento}), [diseno, giro, encuadre, movimiento]);
   useEffect(() => {
     const p = player.current;
     // Si la persona pidió menos movimiento, se queda quieto.
@@ -30,7 +31,8 @@ export default function Vista({diseno, giro, encuadre, quieto}: {diseno: Diseno;
       p.removeEventListener('frameupdate', medir);
       p.pause();
     };
-  }, [quieto]);
+    // Al elegir otro movimiento se vuelve a intentar.
+  }, [quieto, movimiento]);
   return (
     <Player
       ref={player}

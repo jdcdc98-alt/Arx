@@ -16,7 +16,7 @@ export default async function PaginaHistorias() {
       {HISTORIAS.map((h) => (
         <article key={h.id} className="mt-10 grid items-center gap-8 sm:grid-cols-[minmax(0,17rem)_1fr] sm:gap-12">
           <Arco className="mx-auto aspect-[1/1.6] w-full max-w-60 sm:max-w-none">
-            <Image src={`/historias/${h.id}.webp`} alt="" fill priority sizes="17rem" className="object-cover" />
+            <Image src={`/historias/${h.id}.webp`} alt="" fill priority unoptimized className="object-cover" />
           </Arco>
           <div>
             <h2 className="text-4xl sm:text-5xl">{h.titulo}</h2>

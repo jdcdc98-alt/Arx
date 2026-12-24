@@ -59,6 +59,26 @@ export const DetallesPrenda: React.FC<{estilo: Estilo; prenda: Aspecto['prenda']
       </>
     );
   }
+  if (prenda === 'traje') {
+    return (
+      <>
+        {/* Camisa blanca en V, solapas y botón */}
+        <Bloque {...base} color="#f1ecf7" t={[a * 0.3, 0.6, 0.04]} p={[0, 0.16, z + 0.004]} contorno={0} />
+        {LADOS.map((l) => (
+          <React.Fragment key={l}>
+            <Bloque {...base} color={oscuro} t={[0.13, 0.62, 0.05]} p={[l * a * 0.17, 0.17, z + 0.022]} r={[0, 0, l * -0.2]} />
+            <Bloque {...base} color="#f1ecf7" t={[0.13, 0.09, 0.05]} p={[l * 0.075, 0.43, z + 0.03]} r={[0, 0, l * 0.5]} contorno={0.02} />
+            <Bloque {...base} color={color} t={[a * 0.36, 0.42, 0.05]} p={[l * a * 0.18, -0.3, z + 0.004]} contorno={0} />
+          </React.Fragment>
+        ))}
+        <Bloque estilo={estilo} color={detalle} t={[0.12, 0.045, 0.03]} p={[-a * 0.3, 0.2, z + 0.03]} r={[0, 0, 0.08]} contorno={0} />
+        {[-0.18, -0.3].map((y) => (
+          <Forma key={y} estilo={estilo} color={detalle} g={esfera(0.026)} p={[0.02, y, z + 0.035]} e={[1, 1, 0.5]} />
+        ))}
+        {faldon(0.22)}
+      </>
+    );
+  }
   if (prenda === 'abrigo') {
     return (
       <>
@@ -120,10 +140,10 @@ export const Falda: React.FC<{estilo: Estilo; color: string}> = ({estilo, color}
   );
 };
 
-// Una pierna, dibujada desde la cadera hacia abajo.
+// Una pierna de bloques, dibujada desde la cadera hacia abajo.
 export const PiernaVestida: React.FC<{estilo: Estilo; pantalon: Aspecto['pantalon']; color: string; piel: string; lado: -1 | 1}> = ({estilo, pantalon, color, piel, lado}) => {
   const [a, h, f, r] = MEDIDAS[estilo].pierna;
-  const tela = pantalon === 'largo' || pantalon === 'cargo';
+  const tela = pantalon === 'largo' || pantalon === 'cargo' || pantalon === 'rasgado';
   return (
     <>
       <Forma estilo={estilo} papel={tela ? 'mezclilla' : 'piel'} color={tela ? color : piel} g={caja(a, h, f, r)} p={[0, -0.6, 0]} e={tela ? 1 : [0.86, 1, 0.86]} contorno={0.035} />
@@ -134,7 +154,16 @@ export const PiernaVestida: React.FC<{estilo: Estilo; pantalon: Aspecto['pantalo
           <Bloque estilo={estilo} color={tono(color, -0.07)} t={[0.11, 0.07, f * 0.74]} p={[lado * a * 0.53, -0.5, 0]} contorno={0} />
         </>
       ) : null}
-      {estilo === 'robot' ? <Forma estilo={estilo} color="#2a2633" g={cono(a * 0.56, a * 0.56, a * 1.12, 20)} p={[0, -0.62, 0]} r={[0, 0, PI / 2]} contorno={0.03} /> : null}
+{pantalon === 'rasgado'
+        ? [[-0.55, 0.26, 0.13], [-0.24, 0.18, 0.08], [-0.84, 0.16, 0.07]].map(([y, ancho, alto], i) => (
+            <group key={y} position={[lado * (i % 2 ? 0.05 : -0.03), y, f / 2 + 0.002]} rotation={[0, 0, lado * (i % 2 ? -0.12 : 0.12)]}>
+              <Bloque estilo={estilo} papel="piel" color={piel} t={[ancho, alto, 0.03]} radio={0.014} contorno={0.03} />
+              {[-0.22, 0.22].map((k) => (
+                <Bloque key={k} estilo={estilo} color={tono(color, 0.4)} t={[ancho * 1.02, 0.012, 0.012]} radio={0.004} p={[0, k * alto, 0.018]} r={[0, 0, k * 0.4]} contorno={0} />
+              ))}
+            </group>
+          ))
+        : null}
     </>
   );
 };

@@ -5,7 +5,7 @@ const esperarPersonaje = (page: Page) => expect(page.locator('canvas')).toBeVisi
 test('del creador al adelanto con marca de agua', async ({page, browser, baseURL}) => {
   test.setTimeout(420_000); // incluye un render de verdad
   await page.goto('/');
-  await page.getByRole('link', {name: 'Crear mi personaje'}).click();
+  await page.getByRole('link', {name: 'Crear mi personaje'}).first().click();
   await esperarPersonaje(page);
   await page.getByText('Robot', {exact: true}).click();
   await page.getByLabel('Nombre').fill('Noctis');
@@ -69,7 +69,8 @@ test('la foto llena colores que se pueden corregir', async ({page}) => {
     return c.toDataURL('image/png').split(',')[1];
   });
   await page.locator('input[type=file]').setInputFiles({name: 'yo.png', mimeType: 'image/png', buffer: Buffer.from(foto, 'base64')});
-  await expect(page.getByText('Si algo no quedó, cámbialo tú.')).toBeVisible();
+  // La primera vez, Next compila la ruta de la foto.
+  await expect(page.getByText('Si algo no quedó, cámbialo tú.')).toBeVisible({timeout: 20_000});
   await page.getByRole('tab', {name: 'Pelo'}).click();
   await expect(page.getByLabel('Color de pelo, otro color')).toHaveValue('#aa2211');
   await page.locator('label:has(input[name=colorPelo])').first().click();
@@ -78,4 +79,53 @@ test('la foto llena colores que se pueden corregir', async ({page}) => {
   await page.getByRole('tab', {name: 'Base'}).click();
   await page.locator('input[type=file]').setInputFiles({name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('no soy una foto')});
   await expect(page.getByText('No pudimos abrir esa imagen')).toBeVisible();
+});
+
+test('partir de uno hecho, azar, deshacer y movimientos', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('link', {name: 'Empezar con Cuervo'}).click();
+  await esperarPersonaje(page);
+  const estilo = (id: string) => page.locator('input[name=estilo]').nth(['bloques', 'anime', 'robot'].indexOf(id));
+  await expect(estilo('anime')).toBeChecked();
+  await expect(page.getByRole('button', {name: 'Deshacer'})).toBeDisabled();
+  await page.getByLabel('Nombre').fill('Kai');
+
+  await page.getByRole('button', {name: 'Voltio', exact: true}).click();
+  await expect(estilo('robot')).toBeChecked();
+  await expect(page.getByLabel('Nombre')).toHaveValue('Kai');
+  await page.getByRole('button', {name: 'Al azar'}).click();
+  await expect(page.getByLabel('Nombre')).toHaveValue('Kai');
+  await page.getByRole('button', {name: 'Deshacer'}).click();
+  await expect(estilo('robot')).toBeChecked();
+  await page.getByRole('button', {name: 'Deshacer'}).click();
+  await expect(estilo('anime')).toBeChecked();
+  await expect(page.getByLabel('Nombre')).toHaveValue('Kai');
+
+  await page.getByText('Corre', {exact: true}).locator('visible=true').click();
+  await page.getByRole('button', {name: 'Acercar'}).click();
+  await page.getByRole('tab', {name: 'Pelo'}).click();
+  await expect(page.locator('input[name=pelo]:checked')).toHaveCount(1);
+  await expect(page.locator('canvas')).toBeVisible();
+
+  // Un enlace con un personaje que no existe abre el creador normal.
+  expect((await page.goto('/crear?base=nadie'))!.status()).toBe(200);
+  await esperarPersonaje(page);
+});
+
+test('la portada tiene todo y respeta a quien pide menos movimiento', async ({browser, baseURL}) => {
+  const quieta = await browser.newContext({baseURL, reducedMotion: 'reduce'});
+  const page = await quieta.newPage();
+  await page.goto('/');
+  for (const titulo of ['Cómo funciona', 'Salidos del creador', 'Precios', 'El reto de medianoche']) await expect(page.getByRole('heading', {name: titulo})).toBeVisible();
+  await expect(page.getByText('Las compras todavía no están abiertas')).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Pausar la escena'})).toHaveCount(0);
+  await quieta.close();
+
+  const normal = await browser.newPage({baseURL});
+  await normal.goto('/');
+  await normal.getByRole('button', {name: 'Pausar la escena'}).click();
+  await expect(normal.getByRole('button', {name: 'Reanudar la escena'})).toBeVisible();
+  expect(await normal.locator('video[loop]').evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  for (const v of ['ancha.mp4', 'alta.mp4', 'ejemplo.mp4']) expect((await normal.request.get(`/videos/${v}`)).status()).toBe(200);
+  await normal.close();
 });

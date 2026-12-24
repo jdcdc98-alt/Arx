@@ -16,11 +16,12 @@ export default function Layout({children}: {children: React.ReactNode}) {
     <html lang="es">
       <body>
         <FormaOjiva />
-        <header className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-10">
+        <header className="relative z-20 mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-10">
           <Link href="/" className="font-gotica text-4xl font-semibold leading-none">
             Arx
           </Link>
           <nav className="flex gap-6 text-[0.95rem] font-medium text-ceniza">
+            <Link href="/#precios" className="hidden py-2 hover:text-hueso sm:block">Precios</Link>
             <Link href="/crear" className="py-2 hover:text-hueso">Personaje</Link>
             <Link href="/historias" className="py-2 hover:text-hueso">Historias</Link>
           </nav>

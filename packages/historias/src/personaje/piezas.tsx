@@ -37,18 +37,18 @@ export const MEDIDAS: Record<Estilo, Medidas> = {
   },
   anime: {
     cabeza: [1.0, 1.04, 0.92, 0.45],
-    torso: [0.74, 1.0, 0.44, 0.2],
-    hombro: 0.48,
+    torso: [0.68, 1.0, 0.42, 0.2],
+    hombro: 0.4,
     manga: [0.27, 0.52, 0.28, 0.13],
     antebrazo: [0.21, 0.55, 0.22, 0.1],
     mano: 0.125,
-    cadera: 0.18,
+    cadera: 0.155,
     pierna: [0.3, 1.2, 0.32, 0.14],
   },
   robot: {
     cabeza: [1.02, 0.84, 0.86, 0.1],
     torso: [0.98, 0.98, 0.6, 0.09],
-    hombro: 0.7,
+    hombro: 0.655,
     manga: [0.36, 0.42, 0.38, 0.06],
     antebrazo: [0.3, 0.46, 0.32, 0.05],
     mano: 0.15,
@@ -78,8 +78,6 @@ export const esfera = (r = 1) => guardar(`e${r}`, () => new THREE.SphereGeometry
 export const aro = (r: number, grosor: number, arco = Math.PI * 2) =>
   guardar(`a${r}/${grosor}/${arco}`, () => new THREE.TorusGeometry(r, grosor, 12, 40, arco));
 export const disco = () => guardar('disco', () => new THREE.CircleGeometry(1, 28));
-// Media esfera un poco más grande que la cabeza: la base del pelo en estilo anime.
-const casco = () => guardar('casco', () => new THREE.SphereGeometry(1, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.56));
 
 // Sombras en tres tonos planos para el estilo anime.
 let rampa: THREE.DataTexture | null = null;
@@ -95,19 +93,20 @@ const rampaAnime = () => {
 
 export type Papel = 'piel' | 'algodon' | 'mezclilla' | 'pelo' | 'cuero' | 'luz';
 
-export const Material: React.FC<{estilo: Estilo; papel: Papel; color: string; brillo?: string; doble?: boolean}> = ({
+export const Material: React.FC<{estilo: Estilo; papel: Papel; color: string; brillo?: string; doble?: boolean; porVertice?: boolean}> = ({
   estilo,
   papel,
   color,
   brillo,
   doble,
+  porVertice = false,
 }) => {
   const side = doble ? THREE.DoubleSide : THREE.FrontSide;
   if (papel === 'luz') {
     return <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.5} roughness={0.4} side={side} />;
   }
   if (estilo === 'anime') {
-    return <meshToonMaterial color={color} gradientMap={rampaAnime()} side={side} />;
+    return <meshToonMaterial color={color} gradientMap={rampaAnime()} side={side} vertexColors={porVertice} />;
   }
   if (estilo === 'robot') {
     const metal = papel === 'piel' ? 0.65 : papel === 'pelo' ? 0.75 : 0.35;
@@ -193,15 +192,8 @@ export const Mechon: React.FC<PropsPieza & {t: Vec}> = ({estilo, papel = 'pelo',
   </group>
 );
 
-export const Casco: React.FC<{estilo: Estilo; color: string; bajo?: number}> = ({estilo, color, bajo = 1}) => {
+export const Casco: React.FC<{estilo: Estilo; color: string}> = ({estilo, color}) => {
   const [a, h, f] = MEDIDAS[estilo].cabeza;
-  if (estilo === 'anime') {
-    return (
-      <Malla geometria={casco()} posicion={[0, 0.03, -0.03]} rotacion={[-0.42, 0, 0]} escala={[a * 0.545, h * 0.56 * bajo, f * 0.57]} contorno={0.03}>
-        <Material estilo={estilo} papel="pelo" color={color} doble />
-      </Malla>
-    );
-  }
   if (estilo === 'robot') {
     return <Bloque estilo={estilo} papel="pelo" color={color} t={[a * 0.9, 0.14, f * 0.9]} p={[0, h / 2 + 0.05, 0]} />;
   }

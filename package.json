@@ -10,6 +10,7 @@
     "start": "npm run start -w @arx/web",
     "studio": "npm run studio -w @arx/historias",
     "fichas": "node packages/historias/scripts/fichas.mjs",
+    "videos": "node packages/historias/scripts/videos.mjs",
     "db:generar": "npm run generar -w @arx/db",
     "revisar": "npm run revisar --workspaces --if-present",
     "test": "vitest run",
