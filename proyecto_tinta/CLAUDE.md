@@ -42,3 +42,4 @@ El cielo y las líneas de velocidad se pintan en el acabado, no están en el .bl
 
 ## 7. Si Blender se cierra solo
 Vuelve a lanzar el mismo comando: sigue donde se quedó. En servidores Linux sin tarjeta gráfica ocurre a los ~98 cuadros por proceso (límite `vm.max_map_count`); ahí, reparte con `--part 0/4`, `1/4`... o relanza.
+Con 16 GB de memoria, máximo 2 Blender a la vez y en tandas (por ejemplo `--part 0/14`, `1/14`...): cada proceso va ocupando más memoria con los cuadros.
